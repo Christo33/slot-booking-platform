@@ -1,6 +1,6 @@
 # Owner decision register
 
-**Fifteen starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
+**All 17 starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
 
 ## Decisions that change the booking promise
 
@@ -54,7 +54,7 @@ Owner approval in project review applies to starting policies only, not final ac
 - BR03: acquire all required capacity atomically; use authoritative database time; reject confirmation at or after expiry; convert without double counting; release exactly once despite delayed jobs and retries. Test before/at/after expiry and concurrent confirmation/cancellation. No renewal and one active hold per verified actor per tenant are proposed, not approved.
 - BR17: scope keys by tenant, actor and operation; bind payload; authorize replay; atomically commit outcome, allocations and outbox; reconcile uncertain results before new intent. Expired retries must not silently create another operation. Define a durable identity or verifiable expiry mechanism that survives cleanup and recovery; deleting the only key record cannot establish safety. Proposed: 24 hours from first accepted request, no automatic extension, explicit reconciliation after expiry. Test lost responses, changed payload, concurrent retries, expiry, cleanup and restore. Exact retention and privacy policy remain open.
 
-P01-01 remains awaiting owner decisions; the other two starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
+P01-01 remains awaiting owner decisions; NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
 
 ## Owner selections — scheduling and capacity (2026-12-16)
 
@@ -118,4 +118,24 @@ Owner approved starting policies for requirements review only. Exact limits, leg
 
 Extend existing matrix scenarios mapped to BR11, BR12 and BR16: concurrent OTP consumption, expired challenge, abuse limits, unauthorized linking and guest access; suspension racing booking commit, stale credentials, prohibited jobs, unauthorized reactivation; tenant-scoped export/deletion, retention eligibility, legal holds, downstream cleanup, restore safeguards and expired-key reconciliation. Verify exact requirement/test IDs against the traceability matrix during final P01-01 review; no tests executed here.
 
-Fifteen of 17 starting policies are selected. BR14 and BR15 remain unselected. Detailed limits, privacy obligations, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.
+At batch 4, fifteen of 17 starting policies were selected; see batch 5 below. Detailed limits, privacy obligations, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.
+
+## Owner selections — notifications and AI (2026-12-16)
+
+Owner approved starting policies for requirements review only. Exact limits and final acceptance remain pending.
+
+| ID | Selected policy | Remaining limits and decisions | Acceptance mapping |
+|---|---|---|---|
+| BR14 | Asynchronous event-based notification delivery; required service and security notices, optional reminders, consent-aware channel preferences, stale notification suppression, deduplication and bounded retries; booking independent of delivery | Mandatory event classification, channel eligibility and consent, reminder timing, queue alert threshold, retry intervals and deadlines, uncertain delivery reconciliation, fallback authority, delivery retention and spending ceilings. | FR11; AT11, AT12, AT17, AT19 |
+| BR15 | Authorized reads without additional confirmation; explicit short-lived single-use action-bound confirmation for AI-initiated business mutations; server-side reauthorization and revalidation, replay protection, restricted tools, bounded budgets and independent AI failure handling | Exact allowed actions, confirmation lifetime and boundary, actor/session binding, tool/step/token limits and accounting, deadlines, user/tenant budgets, model escalation, privacy and audit retention. | FR10; AT10, AT12, AT17, AT19 |
+
+### Correctness and proposed refinements
+
+- BR14: commit authoritative booking and outbox atomically; delivery failure must not reverse booking. Deduplicate internal processing, recover durable pending work, revalidate current booking version, relevance and channel eligibility before dispatch/retry; suppress obsolete reminders. Bound retries and stop permanent failures; distinguish provider acceptance from actual delivery, reconcile uncertain outcomes where supported, and do not promise exactly-once external delivery. Validate provider callbacks and minimize message PII. Proposed: reminders 24 hours and one hour before, queue alert three positions remaining (not a wait-time guarantee), five total delivery attempts for retryable failures, exponential backoff with jitter, explicit SMS fallback, 30-day delivery logs subject to BR16. Required notices do not override applicable consent or channel restrictions. Exact deadlines, fallback and costs pending; technology/provider adoption and spend approval separate.
+- BR15: enforce authorization outside the model; treat retrieved content as untrusted; allowlist tools, validate arguments and prohibit direct database/secret access. Bind confirmation to tenant, actor/session, exact action and payload, booking/version where applicable, resources/time/queue/hold and operation identity. Material changes require fresh approval; expired approval cannot authorize a new mutation. Consume approval atomically with execution or a durable operation claim; replay may reconcile the original outcome but never create a new effect. Reauthorize and revalidate capacity/state at commit. Distinguish committed, failed and unknown outcomes; reconcile unknown via BR17. Confirmation alone does not reserve capacity. Report authoritative API results only. Enforce bounded deadlines and budgets outside the model; AI outage or kill switch must not disable normal booking. Proposed: two-minute confirmation, five tool calls and five agent steps per interaction, 4096 context and 512 output tokens (accounting and feasibility pending), ten requests/minute/user plus tenant limits, no persistent raw AI content by default subject to BR16. Exact action allowlist, budgets, model/provider adoption and security policy approval remain open.
+
+### Acceptance extensions
+
+Test duplicate events, obsolete reminders, provider outage, invalid destinations, consent restrictions, uncertain delivery and worker recovery. Test prompt injection, unauthorized and cross-tenant tools, missing/expired/changed confirmations, concurrent replay, lost committed response, budget exhaustion and AI outage. Verify exact matrix mappings during final P01-01 review; no tests executed here.
+
+All 17 starting policies are selected. Detailed limits, privacy obligations, NFR measurement thresholds, consolidated SRS/traceability consistency and final P01-01 acceptance remain pending. All unresolved technology adoption and security gates remain active. No implementation or merge authorized.

@@ -1,13 +1,13 @@
 # Owner decision register
 
-**All 17 decisions are open.** The first option in each row is a recommendation for discussion. No defaults are approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
+**Three starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
 
 ## Decisions that change the booking promise
 
 | ID | Recommended starting point and rationale | Alternative and tradeoff |
 |---|---|---|
 | BR10 | Use FIFO within a session and partition available units or service windows between timed and queue demand. Confirm position immediately, reserve service capacity before starting, and defer admission when service cannot fit safely. This makes the promise explainable and limits contention. | A shared pool with bounded service windows improves utilization but requires coordinated admission, overrun handling and starvation tests. Priority classes need audited eligibility. Decide session limits, token reset, withdrawal, missed calls, closure and whether a position guarantees eventual service. |
-| BR03 | Start with the proposed five-minute timed hold, measured from authoritative acquisition. Exclude queue holds pending BR10 to avoid blocking the line. Display expiry and recheck before conversion. | Service-specific durations or queue holds help slower users but tie up capacity, increase expiry traffic and invite hoarding. Decide limits, renewal and whether policy changes affect existing holds. |
+| BR03 | Start with the proposed five-minute timed hold, measured from authoritative acquisition. Exclude queue holds under the selected starting policy to avoid blocking the line. Display expiry and recheck before conversion. | Service-specific durations or queue holds help slower users but tie up capacity, increase expiry traffic and invite hoarding. Decide limits, renewal and whether policy changes affect existing holds. |
 | BR17 | Retain scoped outcomes through the approved client retry window. Reject changed payloads and reconcile unknown results before a new attempt. This bounds storage while protecting ordinary retries. | Longer retention protects offline clients at extra privacy and storage cost. Decide duration, failed-result retention, expired-key behavior and evidence needed to resolve uncertainty. |
 
 Example for BR10 review only — a single provider has a timed appointment at 10:00. At 09:50 a waiting customer needs 20 minutes. Starting immediately would overlap the commitment. A partitioned policy needs a later eligible window. A shared policy must also prevent that overlap. Decide what the customer sees if no window remains. Never silently displace the timed appointment.
@@ -37,3 +37,21 @@ Example for BR10 review only — a single provider has a timed appointment at 10
 | BR16 | Set purpose-specific retention, restricted audit access and verified export/deletion with backup expiry review. Minimize stored identifiers. | Longer retention aids dispute resolution but increases breach exposure and storage cost. Decide jurisdiction, legal holds, periods and restoration safeguards. |
 
 For each resolution record option, scope, exact limits and boundary behavior, rationale, approver, date, effective version and affected matrix tests. Resolve BR10 with BR03 and BR12 with BR16. Obtain separate approval for any architectural or security policy change. Unresolved decisions block affected acceptance.
+
+## Owner selections — 2026-12-16
+
+Owner approval in project review applies to starting policies only, not final acceptance, implementation or technology adoption. Effective for P01-01 requirements review; release applicability awaits final approval.
+
+| ID | Selected policy | Remaining owner decisions | Acceptance mapping |
+|---|---|---|---|
+| BR10 | Partitioned capacity or service windows | Partition scope and quotas, window boundaries, borrowing, FIFO/priority, admission limits, service promise, token reset, missed calls, withdrawal, closure, overruns and downtime. | FR05, FR07, NFR01; AT05, AT07, AT12 |
+| BR03 | Five-minute timed holds only; no queue holds | Fixed versus configurable TTL, allowed range, concurrent hold limits, renewal, abuse limits and policy changes for existing holds. | FR07, NFR01; AT07, AT12 |
+| BR17 | 24-hour retry window with expired-key safeguards | Window origin, exact boundary, failed-result retention, durable reference/tombstone lifetime, offline retry and reconciliation contract, privacy and restore behavior. | NFR01, NFR08; AT12, AT19 |
+
+### Required correctness and proposed refinements
+
+- BR10: enforce physical capacity across both modes, including holds and all required resources. Reserve before service starts; reject or defer unsafe admission/start. Never silently displace confirmed timed bookings. Test simultaneous admission, boundary windows, overruns and concurrent schedule edits. A position-only promise, FIFO and no automatic borrowing are recommended but not yet approved.
+- BR03: acquire all required capacity atomically; use authoritative database time; reject confirmation at or after expiry; convert without double counting; release exactly once despite delayed jobs and retries. Test before/at/after expiry and concurrent confirmation/cancellation. No renewal and one active hold per verified actor per tenant are proposed, not approved.
+- BR17: scope keys by tenant, actor and operation; bind payload; authorize replay; atomically commit outcome, allocations and outbox; reconcile uncertain results before new intent. Expired retries must not silently create another operation. Define a durable identity or verifiable expiry mechanism that survives cleanup and recovery; deleting the only key record cannot establish safety. Proposed: 24 hours from first accepted request, no automatic extension, explicit reconciliation after expiry. Test lost responses, changed payload, concurrent retries, expiry, cleanup and restore. Exact retention and privacy policy remain open.
+
+P01-01 remains awaiting owner decisions; the other 14 starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.

@@ -1,4 +1,4 @@
-# Progress — foundation v1.2
+# Progress — foundation v1.2.1
 Status: documentation review only. PR #1 is the review surface; no application code, runtime tests, deployment or paid resources. Foundation v1.0 was published; v1.1 addresses the static audit; v1.2 adds database standards and governance. Verify current PR status on GitHub.
 | Task | Status | Evidence / next action |
 |---|---|---|
@@ -6,6 +6,7 @@ Status: documentation review only. PR #1 is the review surface; no application c
 | Planning audit | Completed | Static review of 11 documents |
 | Foundation v1.1 | Published | Approved audit corrections committed |
 | Foundation v1.2 | In review | Database standards and governance documentation; owner review pending |
+| Foundation v1.2.1 | In review | R01–R08 cleanup; owner review pending |
 | P00-01 | Pending | Software compatibility and decision-gate planning |
 | P00-02–P04 | Pending | Compatibility, requirements, design and UX |
 | P05–P27 | Pending | Implementation and validation after applicable gates |

@@ -1,4 +1,4 @@
-# Project specification — proposed baseline v1.2
+# Project specification — proposed baseline v1.2.1
 ## Purpose and scope
 A reusable slot booking platform demonstrating production-oriented engineering with low business complexity. All P0/P1/P2 engineering capabilities are in scope for the first complete release, delivered incrementally. No payments, accounting, complex pricing or recommendation engine. No medical records required.
 ## Confirmed functional requirements

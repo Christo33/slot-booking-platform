@@ -1,4 +1,4 @@
-# Risk register — v1.1
+# Risk register — v1.2.1
 Probability is a qualitative planning estimate, not observed frequency. Owners are proposed accountable roles; actual assignment is pending. All risks open unless evidence closes them.
 | Risk | Impact | Likelihood | Proposed owner | Closure evidence |
 |---|---|---|---|---|

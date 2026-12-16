@@ -21,6 +21,5 @@ This is a planned RTM, not evidence of implementation. All tests below are pendi
 | NFR06 cost | P00 onward/P24 | Resource and cost per successful operation |
 | NFR07 maintainability | All phases | Review, docs, contracts, regression and reproducibility |
 | NFR08 recovery | P05 onward/P23 | Actual restore, reconciliation and RTO/RPO |
-Define measurable thresholds and exact test IDs before affected execution; do not mark passed until verified. Target values remain in PROJECT_SPECIFICATION.md.
-
 | NFR09 database standards and quality | P01-02/P03-01A–F/P05 onward | Reviewed applicability matrix, normalization, dictionary, constraints, quality checks, migration/recovery and performance evidence |
+Define measurable thresholds and exact test IDs before affected execution; do not mark passed until verified. Target values remain in PROJECT_SPECIFICATION.md.

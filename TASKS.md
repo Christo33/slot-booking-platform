@@ -1,22 +1,22 @@
 # Task backlog
-Foundation v1.1 is a documentation review baseline; implementation tasks remain pending. Dependencies follow phase order unless explicitly approved; each row is a planning work package to split into small PR-sized tasks before coding. Acceptance requires actual evidence, relevant tests, documentation and approval. No task automatically authorizes the next.
+Foundation v1.2.1 is a documentation review baseline; implementation tasks remain pending. Dependencies follow phase order unless explicitly approved; each row is a planning work package to split into small PR-sized tasks before coding. Acceptance requires actual evidence, relevant tests, documentation and approval. No task automatically authorizes the next.
 | ID | Task | Acceptance evidence |
 |---|---|---|
 | P00-01 | Software compatibility and development-first planning | Version/license validation plan, decision gates, environment capability checklist |
-| P00-02 | Validate stack versions/licenses and Codex environment | Verified compatibility matrix, risks, real service smoke plan; defer hardware sizing |
+| P00-02 | Validate core stack and Codex environment; schedule later adoption checks | Core compatibility evidence and phased validation matrix; defer hardware sizing |
 | P01-01 | Formalize requirements and business rules | Approved FR/NFR/RTM, queue sharing and hold policy |
 | P02-01 | HLD/LLD, boundaries and threat model | ADRs, trust boundaries and mitigations |
 | P03-01 | Physical schema and transaction design | DDL review, constraints, lock order, tenant keys, lifecycle |
 | P03-02 | API and access matrix | OpenAPI contracts, roles and negative cases |
 | P04-01 | UX and design system | Accessible screen flows and reusable tokens |
-| P05-01 | Monorepo and real local environment | Reproducible build, web/mobile/API smoke |
-| P05-02 | Git/CI foundation | Required checks, protected main, documented commands |
+| P05-02 | Git/CI governance bootstrap | Protected main, initial documentation/secret checks, required checks and documented commands |
+| P05-01 | Monorepo and real local environment | Reproducible build, web/mobile/API smoke; extend CI to actual application checks |
 | P06-01 | Auth and guest verification | Real OIDC and negative tests |
 | P07-01 | Tenant and policy enforcement | Cross-tenant denial tests |
 | P08-01 | Catalog and schedule management | Authorized CRUD and real UI |
 | P09-01 | Availability engine | Schedule/capacity correctness and cache tests |
 | P10-01 | Atomic reservation, idempotency and outbox | Concurrent capacity invariant, replay and rollback in one transaction |
-| P10-02 | Authorized booking API and UI | All P10-01 gates passed, same-key replay, changed payload conflict, real confirmation |
+| P10-02 | Booking UI integration | P10-01 API and all gates passed; real confirmation, replay and conflict handling in clients |
 | P11-01 | Appointment lifecycle | Atomic reschedule/cancel and history |
 | P12-01 | Holds and multi-resource | Expiry races and all-or-nothing allocation |
 | P13-01 | Queue engine | Unique tokens, state transitions, admission policy |
@@ -32,14 +32,15 @@ Foundation v1.1 is a documentation review baseline; implementation tasks remain 
 | P22-01 | Device optimization | Actual device/bundle metrics |
 | P23-01 | Security and recovery | Threat tests, restore drill, RTO/RPO measurements |
 | P24-01 | Cost analysis | Cost per successful operation and resource profiles |
-| P25-01 | Release candidate | Migration, rollback, smoke and UAT evidence |
-| P26-01 | Operational lifecycle | Runbooks, retention, upgrades, retirement |
+| P26-01A | Pre-release operational readiness | Approved runbooks, retention, upgrade and retirement plans |
+| P25-01 | Release candidate | P26-01A complete; migration, rollback, smoke and UAT evidence |
+| P26-01B | Post-release operational lifecycle | Maintain runbooks, execute approved upgrades and lifecycle procedures |
 | P27-01 | Final documentation | Verified screenshots, architecture explanations and limitations |
 ## Task template
 ID, requirement IDs, dependencies, scope/out of scope, affected files, risks, acceptance criteria, exact verification commands, evidence, rollback, documentation, approval. First executable task after planning review: P00-01. No implementation before design gates.
 
 ## Explicit dependency gates
-P00-01 → P00-02 → P01-01 → P02-01 → P03-01/P03-02 → P04-01 → P05-01/P05-02. P03 requires approved affected business rules, tenant keys and Citus compatibility design; executable compatibility spikes require separate approval. P06/P07 before protected endpoints; P08/P09 before P10. P10-01A–J below are internal work packages, not independently exposed production features. P11/P12/P13 require booking invariants and approved lifecycle/queue rules. P14 consumes the outbox created in P10. P15 requires event/job contracts. P17 validates distributed behavior already designed for; P25 requires all release gates including P26 operational readiness. Independent tasks may run in parallel only with explicit dependency review.
+P00-01 → P00-02 → P01-01 → P01-02 → P02-01 → P03-01/P03-02 → P04-01 → P05-02 → P05-01. P00-02 validates core dependencies and schedules later checks; each later technology must pass its own compatibility gate before adoption, with early Citus design validation retained. P03 requires approved affected business rules, tenant keys and Citus compatibility design; executable compatibility spikes require separate approval. P06/P07 before protected endpoints; P08/P09 before P10. P10-01A–J below are internal work packages, not independently exposed production features. P11/P12/P13 require booking invariants and approved lifecycle/queue rules. P14 consumes the outbox created in P10. P15 requires event/job contracts. P17 validates distributed behavior already designed for; P25 requires all release gates including P26-01A; P26-01B follows release and does not block it. Independent tasks may run in parallel only with explicit dependency review.
 | Subtask | Scope | Acceptance evidence |
 |---|---|---|
 | P10-01A | Transaction design | Approved lock order, state machine and failure cases |
@@ -49,7 +50,7 @@ P00-01 → P00-02 → P01-01 → P02-01 → P03-01/P03-02 → P04-01 → P05-01/
 | P10-01E | Domain service | Booking state and authorization boundaries |
 | P10-01F | Outbox persistence | Same transaction, rollback and event identity |
 | P10-01G | Concurrency suite | Capacity, deadlock, retry and reconciliation evidence |
-| P10-01H | API exposure gate | A–G passed, auth and contract tests |
+| P10-01H | Authorized booking API implementation | A–G passed, auth, replay/conflict and contract tests; no public exposure until applicable I–J gates pass |
 | P10-01I | Performance baseline | Repeatable workload and profile evidence |
 | P10-01J | Documentation/review | Traceability, actual results and approved PR |
 ## Executable task contract

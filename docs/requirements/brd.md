@@ -1,6 +1,6 @@
 # Business requirements • P01-01
 
-**Awaiting owner decisions.** The [project specification](../../PROJECT_SPECIFICATION.md) confirms scope. The [SRS](srs.md) and [acceptance matrix](traceability.md) elaborate that scope for review. Proposed policy choices remain in the [decision register](business-rules.md).
+**Owner-approved business rules and quality targets.** The [project specification](../../PROJECT_SPECIFICATION.md) confirms scope. The [SRS](srs.md) and [acceptance matrix](traceability.md) define acceptance under [V1.0](business-rules.md) and the [quality baseline](nfr.md).
 
 ## Outcomes and stakeholders
 
@@ -14,7 +14,7 @@
 
 ## Scope and constraints
 
-The first complete release covers P0/P1/P2 incrementally across web and mobile. Include service and schedule management, fixed and variable durations, single and multiple resources, direct and held reservations, queue operations, lifecycle history, real notifications and controlled AI assistance. The owner must settle queue guarantees and hold applicability before those journeys can be accepted.
+The first complete release covers P0/P1/P2 incrementally across web and mobile. Include service and schedule management, fixed and variable durations, single and multiple resources, direct and held reservations, queue operations, lifecycle history, real notifications and controlled AI assistance. A queue token confirms FIFO admission without a guaranteed start or eventual service. Holds apply only to timed reservations.
 
 Exclude payments, accounting, pricing features, recommendation engines and medical records. Optional messaging channels need separate adoption review. Hardware surveys and infrastructure sizing are outside this work.
 

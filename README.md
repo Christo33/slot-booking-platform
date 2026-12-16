@@ -1,6 +1,6 @@
 # Slot Booking Platform
 A planned reusable web and mobile scheduling platform for time-slot and queue-based reservations. The project targets secure multi-tenancy, configurable capacity, atomic resource allocation, reliable messaging and measurable performance with controlled operating costs.
-**Status:** P01-01 awaits owner decisions. No implementation, deployment or benchmark results.
+**Status:** [Quality targets](docs/requirements/nfr.md) and business rules approved for planning. No implementation, deployment or benchmark results.
 ## Documentation
 - [Project specification](PROJECT_SPECIFICATION.md): requirements and acceptance criteria.
 - [Architecture](ARCHITECTURE.md): proposed stack, database, request flows, messaging and AI boundaries.

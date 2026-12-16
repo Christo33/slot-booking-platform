@@ -1,5 +1,5 @@
 # Progress — foundation v1.2.1
-Status: P01-01 awaiting decisions. No implementation or runtime acceptance.
+Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | Task | Status | Evidence / next action |
 |---|---|---|
 | Foundation v1.0 | Completed | PR #1 initial commit |
@@ -10,7 +10,7 @@ Status: P01-01 awaiting decisions. No implementation or runtime acceptance.
 | 60-minute bounded autonomy policy | Approved | Documentation policy only |
 | P00-01 | Merged in PR #3 | Decision process and capability checklist |
 | P00-02 | Merged in PR #3 | [Core evidence, adoption blockers and schedule](docs/planning/compatibility.md) |
-| P01-01 | Awaiting decisions | [Owner register](docs/requirements/business-rules.md) and [requirements matrix](docs/requirements/traceability.md) pending approval |
+| P01-01 | Documentation complete | [Approved rules](docs/requirements/business-rules.md) and [quality targets](docs/requirements/nfr.md) linked to [acceptance scenarios](docs/requirements/traceability.md) |
 | P01-02 through P04 | Pending | Standards, design and UX |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
@@ -27,10 +27,19 @@ User approved P00-01 → P00-02 only. First recorded check 07:43:12, planning ch
 - git diff --check and local Markdown target checks passed (0). No install, executable spike, app tests, benchmarks, screenshots, hardware assessment or paid provisioning. No runtime or cost claims.
 - Block adoption of affected Fastify, refresh Node and verify vendor support before bootstrap. Owner review pending. Roll back by closing the draft or reverting the documentation commit. Stop here. Recommend P01-01 after review and separate approval.
 
-## SESSION-002 — P01-01 awaiting decisions
+## SESSION-002 — Historical checkpoint before owner approval
 
 2026-12-16 UTC, first recorded check 08:06:36, review checkpoint 08:10:03. User authorized requirements documentation, verification, commit, feature push and draft PR on docs/session-002-requirements only. Clean start. git fetch origin main and gh pr view 3 --json state,mergeCommit succeeded (0). PR #3 merged at expected 96506083ef295bbfbd247cffd25762487dd4c6c9. P00 adoption, licensing and security restrictions remain.
 
-Changed README.md, PROGRESS.md, docs/planning/risk-register.md and docs/requirements/{brd,srs,business-rules,traceability}.md. Acceptance review covers 11 functional and 9 non-functional requirements. Owner decisions on queue promises, holds, lifecycle, access, privacy, replay and measurement boundaries remain outstanding. Review BR10 and BR03 together first. Approve the requirements and matrix before separately authorizing P01-02.
+Changed README.md, PROGRESS.md, docs/planning/risk-register.md and docs/requirements/{brd,srs,business-rules,traceability}.md. Acceptance review covers 11 functional and 9 non-functional requirements. The outstanding decisions at that checkpoint were superseded by Batches 6A and 6B.
 
 python /tmp/session002.py (temporary documentation checker) and git diff --cached --check passed (0). Compared unique SRS and matrix IDs with the baseline, checked all 17 decisions mapped, 20 unique proposed test IDs, table widths and 55 local links. No application tests, simulations, performance measurements, UI evidence or paid provisioning. Roll back by closing the draft or reverting the documentation commit.
+
+## SESSION-003 • Requirements and standards review
+
+2026-12-16 UTC, first check 10:05:08. Owner authorized Batches 6B–6D then P01-02, documentation, validation, commits and updates to docs/session-002-requirements and draft PR #4. Clean branch fast-forwarded to verified 29d6609. No merge to main.
+
+P01-01 documentation passed at 10:08 UTC. Updated README, project specification, architecture policy references, testing strategy, progress, design gates, risk register, BRD, SRS, business rules, NFRs, traceability and performance protocol. Added scripts/check_requirements.py. The approved rules through configuration governance match 29d6609 exactly. Superseded recommendations remain in Git history.
+
+- python3 scripts/check_requirements.py passed (0) after correcting a case-sensitive checker literal. 14 documents, 75 local links, 11 FR, 9 NFR, 17 BR, 20 AT and 10 workload profiles. python3 /tmp/review003.py (temporary staged diff and baseline comparison) and git diff --cached --check passed (0).
+- No application, benchmark, UI, compliance or production evidence. No paid resources. Exact network parameters, detailed manual and security checks and any additional test cadence require confirmation before execution. Preserve adoption, legal, security, topology and spending gates. Revert the documentation checkpoint to roll back.

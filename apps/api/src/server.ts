@@ -32,17 +32,29 @@ export function configuration(env: NodeJS.ProcessEnv) {
     throw new Error("API_PORT must be an integer from 1 to 65535");
   }
   const database = env.DATABASE_URL;
-  if (
-    database &&
-    !["postgres:", "postgresql:"].includes(new URL(database).protocol)
-  ) {
-    throw new Error("DATABASE_URL must use PostgreSQL");
+  if (database !== undefined) {
+    let url: URL;
+    try {
+      url = new URL(database);
+    } catch {
+      throw new Error("DATABASE_URL must be a PostgreSQL URL");
+    }
+    if (
+      !["postgres:", "postgresql:"].includes(url.protocol) ||
+      !url.hostname ||
+      url.pathname.length < 2 ||
+      url.hash
+    ) {
+      throw new Error(
+        "DATABASE_URL must specify a PostgreSQL host and database",
+      );
+    }
   }
   if (env.DATABASE_REQUIRED === "true" && !database) {
     throw new Error("DATABASE_URL is required when DATABASE_REQUIRED=true");
   }
   if (
-    env.DATABASE_REQUIRED &&
+    env.DATABASE_REQUIRED !== undefined &&
     !["true", "false"].includes(env.DATABASE_REQUIRED)
   ) {
     throw new Error("DATABASE_REQUIRED must be true or false");
@@ -50,13 +62,17 @@ export function configuration(env: NodeJS.ProcessEnv) {
   const origin = env.API_CORS_ORIGIN
     ? apiEndpoint(env.API_CORS_ORIGIN)
     : undefined;
-  return { port, database, origin, host: env.API_HOST ?? "127.0.0.1" };
+  const host = env.API_HOST ?? "127.0.0.1";
+  if (!host || /[\s/\\]/.test(host))
+    throw new Error("API_HOST must be a hostname or IP address");
+  return { port, database, origin, host };
 }
 
 const DATABASE = Symbol("DATABASE");
 
 class Database implements OnApplicationShutdown {
   private readonly pool: Pool | undefined;
+  private pendingProbe: Promise<Readiness> | undefined;
 
   constructor(url: string | undefined) {
     this.pool = url
@@ -79,13 +95,21 @@ class Database implements OnApplicationShutdown {
   }
 
   async readiness(): Promise<Readiness> {
-    if (!this.pool) return { status: "ready", database: "not_configured" };
-    try {
-      await this.pool.query("SELECT 1");
-      return { status: "ready", database: "reachable" };
-    } catch {
-      return { status: "unavailable", database: "unreachable" };
-    }
+    const pool = this.pool;
+    if (!pool) return { status: "ready", database: "not_configured" };
+
+    // Concurrent readiness callers share one connection acquisition and query.
+    // The pool bounds acquisition and query separately and discards failed clients.
+    this.pendingProbe ??= pool
+      .query("SELECT 1")
+      .then((): Readiness => ({ status: "ready", database: "reachable" }))
+      .catch(
+        (): Readiness => ({ status: "unavailable", database: "unreachable" }),
+      )
+      .finally(() => {
+        this.pendingProbe = undefined;
+      });
+    return this.pendingProbe;
   }
 
   async onApplicationShutdown() {
@@ -147,10 +171,7 @@ export async function createApp(
   const adapter = new FastifyAdapter({
     logger: logging && {
       serializers: {
-        req: (req: { method: string; url?: string }) => ({
-          method: req.method,
-          path: req.url?.split("?")[0],
-        }),
+        req: (req: { method: string }) => ({ method: req.method }),
       },
     },
     requestIdHeader: false,
@@ -170,7 +191,10 @@ export async function createApp(
   );
   app.useGlobalFilters(new ErrorFilter());
   if (settings.origin)
-    app.enableCors({ origin: settings.origin, methods: ["GET"] });
+    app.enableCors({
+      origin: (origin, done) => done(null, origin === settings.origin),
+      methods: ["GET"],
+    });
   app.enableShutdownHooks();
   return app;
 }

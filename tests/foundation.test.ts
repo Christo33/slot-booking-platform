@@ -9,6 +9,18 @@ test("configuration rejects invalid ports, origins and missing required database
     assert.throws(() => configuration({ API_PORT: value }));
   }
   assert.throws(() => configuration({ DATABASE_REQUIRED: "true" }));
+  assert.throws(() => configuration({ DATABASE_REQUIRED: "" }));
+  assert.throws(() => configuration({ API_HOST: "bad host" }));
+  assert.throws(() =>
+    configuration({ API_CORS_ORIGIN: "https://example.com/path" }),
+  );
+  assert.throws(
+    () => configuration({ DATABASE_URL: "invalid confidential input" }),
+    { message: "DATABASE_URL must be a PostgreSQL URL" },
+  );
+  assert.throws(() =>
+    configuration({ DATABASE_URL: "postgresql://localhost" }),
+  );
   assert.throws(() => apiEndpoint("https://example.com/private"));
   assert.throws(() => apiEndpoint("https://person@example.com"));
   assert.equal(apiEndpoint("https://example.com/"), "https://example.com");
@@ -51,11 +63,16 @@ test("real HTTP response codes, correlation, restricted CORS and unconfigured re
     const ready = await fetch(url + "/ready", {
       headers: { origin: "https://example.com" },
     });
-    // A static allow-origin may be returned, but a browser cannot read it from another origin.
-    assert.notEqual(
-      ready.headers.get("access-control-allow-origin"),
-      "https://example.com",
-    );
+    assert.equal(ready.headers.get("access-control-allow-origin"), null);
+    const preflight = await fetch(url + "/ready", {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:3000",
+        "access-control-request-method": "GET",
+      },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-methods"), "GET");
     assert.deepEqual(await ready.json(), {
       status: "ready",
       database: "not_configured",

@@ -1,0 +1,16 @@
+:root {
+  --paper: #f7f6f2;
+  --surface: #ffffff;
+  --ink: #102e33;
+  --secondary: #475f63;
+  --line: #687e81;
+  --accent: #006457;
+  --wash: #def5ea;
+  --danger: #992b23;
+  --focus: #5530b5;
+  --unit: .25rem;
+  --radius: .75rem;
+  --target: 2.75rem;
+  --body: 1rem;
+  --title: clamp(1.75rem, 4vw, 3.25rem);
+}

@@ -151,7 +151,7 @@ for item in ("keyboard navigation", "screen readers", "focus management", "contr
              "localized content", "english", "malayalam"):
     check(item in manual, f"manual accessibility: {item}")
 
-files = [*database.glob("*.md"), *REQ.glob("*.md"), *ROOT.glob("docs/planning/*.md"), protocol, spec,
+files = [*ROOT.glob("docs/design/*.md"), *database.glob("*.md"), *REQ.glob("*.md"), *ROOT.glob("docs/planning/*.md"), protocol, spec,
          *(ROOT / name for name in ("README.md", "ARCHITECTURE.md", "PROGRESS.md",
                                     "TESTING_STRATEGY.md"))]
 stale = re.compile(r"await(?:s|ing) owner decisions|queue policy remains open|"

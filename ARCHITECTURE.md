@@ -42,3 +42,5 @@ See docs/planning/design-gates.md for required artifacts and docs/planning/compa
 
 ## Database standards alignment (v1.2)
 Use normalized authoritative relations, explicit integrity constraints and transactional derived counters; document functional dependencies, tenant boundaries and Citus limitations. Apply the five docs/database guidelines before P03 approval. RFC 3339 timestamps, IANA zones, UTF-8 and proposed RFC 9562 UUIDv7 require contract/compatibility validation. ISO references guide design and governance; formal conformity is not established. Database-specific extensions require ADRs and measured tradeoffs.
+
+Review the [P02 system design, decisions and STRIDE assessment](docs/design/system.md) before implementation.

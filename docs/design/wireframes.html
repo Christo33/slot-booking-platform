@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservation journeys • Static design review</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:var(--body)/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+main {max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+header, nav, .rail {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header {border-bottom:1px solid var(--line);padding-bottom:1rem}
+a {color:var(--accent);min-height:var(--target);display:inline-flex;align-items:center;font-weight:650}
+:focus-visible {outline:3px solid var(--focus);outline-offset:4px}
+h1 {font-size:var(--title);letter-spacing:-.035em;line-height:1.12;max-width:22ch}
+h2 {font-size:1.65rem;margin:.4rem 0 1.2rem}
+h3 {margin:0}
+p {color:var(--secondary);max-width:62ch}
+section {margin-block:3rem;border-top:1px solid var(--line);padding-top:1.5rem}
+small {font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.grid {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem}
+article,aside {background:var(--surface);border-radius:var(--radius);padding:clamp(1rem,3vw,2rem)}
+aside {background:var(--wash)}
+.field,.action {padding:.75rem 1rem;border-radius:.5rem;min-height:var(--target);margin:.75rem 0}
+.field {border:1px solid var(--line)}
+.action {font-weight:650;background:var(--accent);color:var(--surface);text-align:center}
+.warning {color:var(--danger);font-weight:650}
+@media(max-width:46rem){.grid{grid-template-columns:1fr}nav{gap:.75rem}section{margin-block:2rem}}
+</style>
+<main>
+<header><strong>Booking / Design review</strong><nav aria-label="Journeys"><a href="#customer">Customer</a><a href="#provider">Provider</a><a href="#admin">Admin</a></nav></header>
+<h1>One commitment, three perspectives</h1>
+<p>Static wireframes for review. Only the section links navigate. Outlined fields and actions illustrate layout without collecting information or changing records.</p>
+<section id="customer"><small>01 / Customer</small><h2>Choose how to visit</h2>
+<div class="grid"><article><h3>Find a service</h3>
+<div class="field">Location and time zone</div><div class="field">Service and duration</div>
+<div class="field">Date · local time · UTC offset</div>
+<p>Show eligible times as a list alongside the calendar. Explain an empty day and offer another date.</p>
+<div class="action">Review timed visit</div></article>
+<aside><h3>Prefer the queue?</h3><p>A place in line does not guarantee service or a start time. Queue places cannot be held.</p><div class="action">Review queue entry</div><p>Show current eligibility before asking for confirmation.</p></aside></div></section>
+<section id="provider"><small>02 / Provider</small><h2>Protect today’s commitments</h2>
+<div class="grid"><article><h3>Assigned resources</h3>
+<div class="field">Date · schedule · local zone</div><div class="field">Timed visits / Held units / Queue windows</div>
+<p>Group commitments by start time. Offer a chronological list at narrow widths. Keep personal details hidden until authorized.</p></article>
+<aside><h3>Report downtime</h3><div class="field">Affected interval and reason</div>
+<p class="warning">Review affected visits and tokens. Reassignment requires customer consent.</p>
+<div class="action">Review impact</div></aside></div></section>
+<section id="admin"><small>03 / Tenant administrator</small><h2>Review a policy change</h2>
+<div class="grid"><article><h3>Current and proposed terms</h3>
+<div class="field">Tenant · version · effective time</div><div class="field">Current value → proposed value</div>
+<div class="field">Reason for change</div></article><aside><h3>Before applying</h3>
+<p>Show affected resources and preserved booking terms. Block reductions below commitments.</p>
+<p class="warning">If another administrator saved first, refresh and compare again.</p>
+<div class="action">Review policy</div></aside></div></section>
+</main></html>

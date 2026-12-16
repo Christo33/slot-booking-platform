@@ -67,3 +67,7 @@ These inform governance beyond the database. Applicability to an organization, j
 | [Migration and performance](migration-performance.md) | P05 onward, NFR02 NFR07 NFR08 NFR09 AT13 AT18 AT19 AT20. Compare clean install and upgrades, drift, recovery, locks and comparable workload reports. | No migration or benchmark executed. |
 
 At P03, affected changes and release, append evidence with source edition, applicable requirement or verified clause, rationale, accountable owner, design artifact, test ID, commit, result, date, limitations and reviewer. Record exclusions with rationale. A library claim or design plan alone cannot close verification.
+
+## P03 review evidence • SESSION-005
+
+The [dictionary and normalization assessment](../design/data.md), [transaction and permission proposal](../design/transactions.md) and [API contract](../design/api.md) are design evidence only. The physical diagram check resolves declared FK targets. It cannot prove SQL, isolation or migration behavior. Publisher verification deferred from P01-02 remains required at affected reviews. See PROGRESS.md for commands. AT02, AT04, AT06, AT12, AT15 and AT18–AT20 remain unrun. Owner review pending.

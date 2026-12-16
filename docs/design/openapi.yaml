@@ -1,0 +1,1291 @@
+openapi: 3.0.3
+info:
+  title: Slot booking design
+  version: 0.1.0
+security:
+- Bearer: []
+paths:
+  /live:
+    get:
+      operationId: live
+      summary: live
+      x-authorization: public
+      parameters: []
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /ready:
+    get:
+      operationId: ready
+      summary: ready
+      x-authorization: public
+      parameters: []
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+  /v1/tenants/{tenant}/guest/challenges:
+    post:
+      operationId: requestChallenge
+      summary: requestChallenge
+      x-authorization: public
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Challenge'
+  /v1/tenants/{tenant}/guest/verify:
+    post:
+      operationId: verifyGuest
+      summary: verifyGuest
+      x-authorization: public
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Proof'
+  /v1/tenants/{tenant}/identity/link:
+    post:
+      operationId: linkAccount
+      summary: linkAccount
+      x-authorization: account
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Proof'
+  /v1/tenants/{tenant}/availability:
+    get:
+      operationId: availability
+      summary: availability
+      x-authorization: reader
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Duration'
+      - $ref: '#/components/parameters/Location'
+      - $ref: '#/components/parameters/From'
+      - $ref: '#/components/parameters/Until'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/tenants/{tenant}/bookings:
+    get:
+      operationId: history
+      summary: history
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/History'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: book
+      summary: book
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Approval'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Timed'
+  /v1/tenants/{tenant}/holds:
+    post:
+      operationId: hold
+      summary: hold
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Approval'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Timed'
+  /v1/tenants/{tenant}/queue:
+    post:
+      operationId: join
+      summary: join
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Approval'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Join'
+  /v1/tenants/{tenant}/bookings/{booking}:
+    get:
+      operationId: status
+      summary: status
+      x-authorization: participant
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Booking'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/tenants/{tenant}/bookings/{booking}/transitions:
+    post:
+      operationId: transition
+      summary: transition
+      x-authorization: byAction
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Booking'
+      - $ref: '#/components/parameters/Version'
+      - $ref: '#/components/parameters/Approval'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Transition'
+  /v1/tenants/{tenant}/bookings/{booking}/moves:
+    post:
+      operationId: move
+      summary: move
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Booking'
+      - $ref: '#/components/parameters/Version'
+      - $ref: '#/components/parameters/Approval'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Move'
+  /v1/tenants/{tenant}/operations/{operation}:
+    get:
+      operationId: reconcile
+      summary: reconcile
+      x-authorization: actor
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Operation'
+      - $ref: '#/components/parameters/OperationAction'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Operation'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/tenants/{tenant}/calendar/exceptions:
+    post:
+      operationId: changeSchedule
+      summary: changeSchedule
+      x-authorization: scheduler
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Schedule'
+  /v1/tenants/{tenant}/services:
+    get:
+      operationId: catalog
+      summary: catalog
+      x-authorization: reader
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Catalog'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createService
+      summary: createService
+      x-authorization: catalogWriter
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entity'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Service'
+  /v1/tenants/{tenant}/resources:
+    post:
+      operationId: createResource
+      summary: createResource
+      x-authorization: catalogWriter
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entity'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resource'
+  /v1/tenants/{tenant}/calendar/outages:
+    post:
+      operationId: declareDowntime
+      summary: declareDowntime
+      x-authorization: scheduler
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entity'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Downtime'
+  /v1/tenants/{tenant}/policies:
+    post:
+      operationId: updatePolicy
+      summary: updatePolicy
+      x-authorization: tenantAdmin
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Policy'
+  /v1/tenants/{tenant}/memberships:
+    post:
+      operationId: assignRole
+      summary: assignRole
+      x-authorization: tenantAdmin
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entity'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Grant'
+  /v1/tenants/{tenant}/state:
+    post:
+      operationId: changeTenantState
+      summary: changeTenantState
+      x-authorization: platform
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TenantState'
+  /v1/tenants/{tenant}/preferences:
+    post:
+      operationId: setPreference
+      summary: setPreference
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      - $ref: '#/components/parameters/Version'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preference'
+  /v1/tenants/{tenant}/notices:
+    get:
+      operationId: notices
+      summary: notices
+      x-authorization: owner
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notices'
+        default:
+          $ref: '#/components/responses/Error'
+  /v1/tenants/{tenant}/agent/approvals:
+    post:
+      operationId: approve
+      summary: approve
+      x-authorization: interactive
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Approval'
+        default:
+          $ref: '#/components/responses/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Consent'
+  /v1/callbacks/delivery:
+    post:
+      operationId: deliveryReceipt
+      summary: deliveryReceipt
+      x-authorization: callback
+      parameters: []
+      responses:
+        '200':
+          description: Definitive response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revision'
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - Signature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Callback'
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+    Signature:
+      type: apiKey
+      name: X-Provider-Signature
+      in: header
+  schemas:
+    Policy:
+      type: object
+      additionalProperties: false
+      required:
+      - horizonDays
+      - noticeMinutes
+      - holdMinutes
+      - cutoffMinutes
+      - moveLimit
+      - effectiveAt
+      - reason
+      properties:
+        horizonDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+        noticeMinutes:
+          type: integer
+          minimum: 0
+          maximum: 10080
+        holdMinutes:
+          type: integer
+          minimum: 2
+          maximum: 10
+        cutoffMinutes:
+          type: integer
+          minimum: 0
+          maximum: 10080
+        moveLimit:
+          type: integer
+          minimum: 0
+          maximum: 10
+        effectiveAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Resource:
+      type: object
+      additionalProperties: false
+      required:
+      - locationId
+      - label
+      - capacity
+      properties:
+        locationId:
+          type: string
+          format: uuid
+        label:
+          type: string
+          minLength: 1
+          maxLength: 512
+        capacity:
+          type: integer
+          minimum: 0
+    Entity:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - revision
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+    Catalog:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Entity'
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Service:
+      type: object
+      additionalProperties: false
+      required:
+      - label
+      - mode
+      - minutes
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 512
+        mode:
+          type: string
+          enum:
+          - fixed
+          - variable
+        minutes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 5
+            maximum: 1440
+            multipleOf: 5
+    Downtime:
+      type: object
+      additionalProperties: false
+      required:
+      - resourceId
+      - beginsAt
+      - reason
+      properties:
+        resourceId:
+          type: string
+          format: uuid
+        beginsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Grant:
+      type: object
+      additionalProperties: false
+      required:
+      - principalId
+      - role
+      - reason
+      properties:
+        principalId:
+          type: string
+          format: uuid
+        role:
+          type: string
+          minLength: 1
+          maxLength: 512
+        resourceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    TenantState:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      - reason
+      properties:
+        action:
+          type: string
+          enum:
+          - suspend
+          - reactivate
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Preference:
+      type: object
+      additionalProperties: false
+      required:
+      - channel
+      - category
+      - enabled
+      properties:
+        channel:
+          type: string
+          enum:
+          - push
+          - email
+          - in_app
+        category:
+          type: string
+          minLength: 1
+          maxLength: 512
+        enabled:
+          type: boolean
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - ready
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - correlationId
+      - retryable
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 512
+        correlationId:
+          type: string
+          format: uuid
+        retryable:
+          type: boolean
+    Challenge:
+      type: object
+      additionalProperties: false
+      required:
+      - destination
+      - channel
+      - purpose
+      properties:
+        destination:
+          type: string
+          minLength: 1
+          maxLength: 512
+        channel:
+          type: string
+          enum:
+          - email
+          - mobile
+        purpose:
+          type: string
+          enum:
+          - guest
+          - link
+    ChallengeReceipt:
+      type: object
+      additionalProperties: false
+      required:
+      - challengeId
+      - expiresAt
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+    Proof:
+      type: object
+      additionalProperties: false
+      required:
+      - challengeId
+      - otp
+      properties:
+        challengeId:
+          type: string
+          format: uuid
+        otp:
+          type: string
+          pattern: ^[0-9]{6}$
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+      - accessToken
+      - expiresAt
+      properties:
+        accessToken:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    Window:
+      type: object
+      additionalProperties: false
+      required:
+      - startsAt
+      - endsAt
+      - remaining
+      - resourceIds
+      properties:
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        remaining:
+          type: integer
+          minimum: 1
+        resourceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+    Availability:
+      type: object
+      additionalProperties: false
+      required:
+      - asOf
+      - revision
+      - windows
+      properties:
+        asOf:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/Window'
+    Timed:
+      type: object
+      additionalProperties: false
+      required:
+      - durationId
+      - locationId
+      - resourceIds
+      - startsAt
+      - scheduleVersion
+      properties:
+        durationId:
+          type: string
+          format: uuid
+        locationId:
+          type: string
+          format: uuid
+        resourceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+        startsAt:
+          type: string
+          format: date-time
+        scheduleVersion:
+          type: integer
+          minimum: 1
+    Join:
+      type: object
+      additionalProperties: false
+      required:
+      - durationId
+      - queueSessionId
+      - resourceIds
+      properties:
+        durationId:
+          type: string
+          format: uuid
+        queueSessionId:
+          type: string
+          format: uuid
+        resourceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          minItems: 1
+          uniqueItems: true
+    Booking:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - revision
+      - mode
+      - state
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        mode:
+          type: string
+          enum:
+          - timed
+          - queue
+        state:
+          type: string
+          enum:
+          - held
+          - confirmed
+          - checked_in
+          - in_service
+          - completed
+          - cancelled
+          - expired
+          - no_show
+          - waiting
+          - called
+          - missed
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        token:
+          type: integer
+          minimum: 1
+    History:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Transition:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      properties:
+        action:
+          type: string
+          enum:
+          - confirm
+          - cancel
+          - check_in
+          - start
+          - complete
+          - no_show
+          - call
+          - miss
+          - withdraw
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Move:
+      type: object
+      additionalProperties: false
+      required:
+      - replacement
+      properties:
+        replacement:
+          $ref: '#/components/schemas/Timed'
+        providerConsentId:
+          type: string
+          format: uuid
+    Operation:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - committed
+          - rejected
+          - uncertain
+        bookingId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Schedule:
+      type: object
+      additionalProperties: false
+      required:
+      - resourceId
+      - startsAt
+      - endsAt
+      - timedUnits
+      - queueUnits
+      - reason
+      properties:
+        resourceId:
+          type: string
+          format: uuid
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        timedUnits:
+          type: integer
+          minimum: 0
+        queueUnits:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Revision:
+      type: object
+      additionalProperties: false
+      required:
+      - revision
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+    Notice:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - category
+      - state
+      properties:
+        id:
+          type: string
+          format: uuid
+        category:
+          type: string
+          minLength: 1
+          maxLength: 512
+        state:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Notices:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notice'
+        nextCursor:
+          type: string
+          minLength: 1
+          maxLength: 512
+    Callback:
+      type: object
+      additionalProperties: false
+      required:
+      - eventId
+      - receiptId
+      - status
+      properties:
+        eventId:
+          type: string
+          minLength: 1
+          maxLength: 512
+        receiptId:
+          type: string
+          minLength: 1
+          maxLength: 512
+        status:
+          type: string
+          enum:
+          - accepted
+          - delivered
+          - failed
+    Consent:
+      type: object
+      additionalProperties: false
+      required:
+      - intentDigest
+      - action
+      properties:
+        intentDigest:
+          type: string
+          minLength: 1
+          maxLength: 512
+        action:
+          type: string
+          enum:
+          - book
+          - hold
+          - release
+          - cancel
+          - move
+          - join
+          - withdraw
+    Approval:
+      type: object
+      additionalProperties: false
+      required:
+      - approvalId
+      - expiresAt
+      properties:
+        approvalId:
+          type: string
+          format: uuid
+        expiresAt:
+          type: string
+          format: date-time
+  parameters:
+    OperationAction:
+      name: action
+      in: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    Approval:
+      name: X-Action-Approval
+      in: header
+      required: false
+      schema:
+        type: string
+        format: uuid
+    Tenant:
+      name: tenant
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Booking:
+      name: booking
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Operation:
+      name: operation
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Version:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 512
+    Duration:
+      name: duration
+      in: query
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Location:
+      name: location
+      in: query
+      required: true
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+    Until:
+      name: until
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+  responses:
+    Error:
+      description: Sanitized failure per API contract
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

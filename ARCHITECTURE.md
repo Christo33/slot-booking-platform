@@ -1,0 +1,32 @@
+# Target architecture (proposed, not deployed)
+```mermaid
+flowchart TD
+  C[Next.js / React Native] --> G[CDN / WAF / Envoy Gateway]
+  G --> A[NestJS Fastify API]
+  A --> I[Keycloak OIDC / OPA]
+  A --> D[PgBouncer / PostgreSQL / Citus]
+  A --> R[Redis cache and rate limits]
+  D --> O[Outbox relay]
+  O --> K[Kafka]
+  K --> W[Consumers / notification service]
+  W --> B[BullMQ / dedicated Redis]
+  B --> N[FCM / APNs / Web Push / email]
+  A --> S[SSE updates]
+  C --> AI[ADK agent / MCP tools]
+  AI --> A
+```
+## Stack and boundaries
+Nx/pnpm monorepo; apps web, mobile, api, worker, ai-agent; packages contracts, validation, API clients, design tokens and platform-specific UI. Next.js/React, React Native/Expo/Hermes, TanStack Query, Zustand, Tailwind/NativeWind, React Hook Form/Zod, FlashList where justified. NestJS/Fastify authoritative domain logic, REST/OpenAPI, selective gRPC and WebSocket only if needed. Modular domain boundaries first; independently deploy only when justified. DDD, clean/hexagonal architecture, repository, adapter, strategy, dependency injection, state machines, CQRS, pub/sub, outbox/inbox, cache-aside, bulkhead, circuit breaker; Saga only for appropriate distributed workflows. Avoid pattern theater.
+PostgreSQL authoritative, Citus tenant-colocated distribution, PgBouncer pooling, replicas for stale-tolerant reads. Redis Cluster cache/rate limit, separate no-eviction Redis for BullMQ. Kafka durable events, BullMQ delayed jobs/retries. MongoDB optional read projection benchmark against SQL/JSONB; not a core dependency. Debezium CDC optional after compatibility validation; polling outbox baseline. S3-compatible storage/CDN for actual object use cases. Docker profiles, Kubernetes HPA/KEDA, Terraform, Argo CD, GitHub Actions, Envoy Gateway. OTel, Prometheus, Grafana, Loki, Tempo, Alertmanager, OpenCost. Keycloak OIDC/OAuth2, OPA, RLS, OpenBao proposed. Verify exact versions and licenses before selection.
+## Database design baseline
+Domains: identity (users, tenant customers with nullable user ID, memberships), access (roles, permissions, assignments), organization (tenants, settings, locations, policies), catalog (resource types, resources, services, resource services, service requirements), scheduling (weekly schedules, exceptions, capacity buckets), booking (bookings, allocations, holds), queue (sessions, counters, entries, events), reliability (idempotency keys, outbox, processed events, DLQ, job history), audit, AI and notifications.
+Composite tenant-scoped PK/FK; global identity/reference-table compatibility with Citus requires validation. Booking has customer/service/location, mode/status, nullable start/end for queue, version and timestamps. Allocation has resource, booking, half-open time range, quantity, status and expiry. Bucket PK tenant/resource/start; check 0 <= reserved <= total. Sparse buckets derive capacity from schedule; serialize schedule edits and bucket initialization with version/locking protocol before implementation. Ledger and counters must reconcile. 10k resources × 8h × 30 days × 12 buckets/hour = 28.8M eager rows; benchmark sparse versus eager including WAL/indexes/replicas.
+Reserve all buckets/resources in deterministic order with conditional updates; verify expected rows, roll back on any conflict. Commit booking, allocations, idempotency result and outbox together. Hold reserves capacity once; confirmation checks DB expiry and converts without increment; expiration/cancel releases once via conditional transitions. Specify lock ordering across reschedule, confirmation and expiry. Queue counter atomic increment, never MAX+1; define queue admission and service-time interaction with timed reservations before implementation. Redis never authorizes capacity. Single hot tenant and hot resource require skew tests; tenant sharding alone does not solve them.
+Indexes: customer history tenant/customer/created DESC; allocations tenant/resource/start; upcoming tenant/location/start; partial active hold expiry; queue tenant/session/status/token; unique idempotency tenant/actor/operation/key; partial unpublished outbox. Keyset pagination. Least privilege roles for migration, identity, availability, booking, queue, events, audit and monitoring; no frontend/AI DB credentials. Validate RLS with pooled connections and distributed constraints. Physical ERD, DDL, migrations and transaction algorithms are P03 deliverables, not completed here.
+## Request and event flows
+Gateway rate limit → API auth/validation → DB transaction idempotency claim (request hash; same payload replay, changed payload conflict) → lock/allocate → commit result/outbox → return confirmation. At-least-once Kafka relay and consumer inbox deduplication; retry with jitter, DLQ, reconciliation. Notification delivery never blocks confirmed booking. Redis token bucket by IP/user/tenant/operation; initial limits illustrative: login 5/min, OTP 3/5min, availability 120/min, booking 10/min, holds 5/min, history 60/min, AI 10/min; validate abuse and fairness. Bound DB concurrency, timeouts, retries, load shedding and cache stampede protection.
+Notification tables: notifications, preferences, templates, device tokens, deliveries, attempts, scheduled notifications. Kafka event → durable notification intent → BullMQ job → provider adapter; reconcile DB/job gaps. FCM/APNs, Web Push service worker, SES or Resend (selection pending); SSE live queue/availability/unread state. Booking confirmed/cancelled/rescheduled, reminders, hold expiry, queue turn, schedule/security alerts. Preferences, mandatory security notices, invalid token cleanup, cancellation recheck, webhook verification, retries and provider cost. External exactly-once delivery not guaranteed.
+## AI
+Separate ADK runtime, MCP allowlisted tools and proposed Vercel AI SDK; verify runtime compatibility. Search availability, scoped appointment read, confirmed booking/cancel; no arbitrary SQL or permission escalation. Model routing, bounded context/tool calls/retries and token budgets; normal application works without AI. Evaluate prompt injection, cross-tenant access and tool abuse.
+## UX and operations
+Free tools first: Mermaid, Excalidraw, Penpot if useful, Storybook, shared JSON/CSS tokens; Figma optional free tier only. Actual screens and telemetry, no fake runtime resources. SLI/SLO/error budget, runbooks, alerting, backup/PITR, failover, incident severity and postmortems, maintenance and retirement. Document alternatives, failure modes and measured tradeoffs in ADRs.

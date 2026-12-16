@@ -1,0 +1,3 @@
+# Progress
+Status: planning draft for review; application implementation not started. Repository inspection found only README.md on main; branch protection disabled at inspection. No benchmarks, tests, deployment, paid resources or Codex environment verified. The docs/project-foundation branch has been created; publication and PR status must be verified on GitHub.
+Next: review and approve the planning PR; then P00-01 hardware/OS/budget inventory. Pending physical schema, API, role matrix, versions, queue admission rules, provider choices and recovery objectives. Record each task's actual commit, commands, results, blockers and next task here.

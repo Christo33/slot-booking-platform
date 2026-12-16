@@ -1,6 +1,6 @@
 # Owner decision register
 
-**Three starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
+**Eight starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
 
 ## Decisions that change the booking promise
 
@@ -54,4 +54,26 @@ Owner approval in project review applies to starting policies only, not final ac
 - BR03: acquire all required capacity atomically; use authoritative database time; reject confirmation at or after expiry; convert without double counting; release exactly once despite delayed jobs and retries. Test before/at/after expiry and concurrent confirmation/cancellation. No renewal and one active hold per verified actor per tenant are proposed, not approved.
 - BR17: scope keys by tenant, actor and operation; bind payload; authorize replay; atomically commit outcome, allocations and outbox; reconcile uncertain results before new intent. Expired retries must not silently create another operation. Define a durable identity or verifiable expiry mechanism that survives cleanup and recovery; deleting the only key record cannot establish safety. Proposed: 24 hours from first accepted request, no automatic extension, explicit reconciliation after expiry. Test lost responses, changed payload, concurrent retries, expiry, cleanup and restore. Exact retention and privacy policy remain open.
 
-P01-01 remains awaiting owner decisions; the other 14 starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
+P01-01 remains awaiting owner decisions; the other nine starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
+
+## Owner selections — scheduling and capacity (2026-12-16)
+
+Owner approved the following starting policies for requirements review only. Exact limits and final acceptance remain pending.
+
+| ID | Selected policy | Remaining limits and decisions | Acceptance mapping |
+|---|---|---|---|
+| BR01 | Configurable 30-day booking horizon | Minimum notice, allowed horizon range, rolling versus calendar boundary, whether end must fit, configuration authority and existing commitments on change. | FR04; AT04 |
+| BR02 | Five-minute alignment, UTC instants, IANA timezones and explicit DST handling | Alignment origin, duration multiples, rounding/rejection, gap/fold behavior, timezone changes and recurrence expansion. | FR04; AT04 |
+| BR07 | Block new bookings during downtime and explicitly resolve existing commitments | Emergency authority, affected holds and queue tokens, customer consent, notification, reassignment and reopening conditions. | FR03, FR05, FR08; AT03, AT05, AT08 |
+| BR08 | Dated exceptions override recurring schedules; emergency downtime takes precedence | Equal-priority conflicts, overlapping exceptions, recurrence horizon, timezone changes and edit authority. | FR03, FR04; AT03, AT04 |
+| BR13 | Reject reductions conflicting with existing commitments and atomically revalidate concurrent changes | Effective time, capacity zero semantics, partition quotas, active holds and queue entitlements, conflict resolution and authorization. | FR03, FR04, FR06, NFR01; AT03, AT04, AT06, AT12 |
+
+### Correctness and proposed refinements
+
+- BR01: enforce notice and horizon consistently at search and commit; proposed 1–90 day configuration range, service-specific notice and entire interval within horizon. Do not invalidate existing commitments silently.
+- BR02: preserve unambiguous instants and half-open intervals; proposed five-minute duration multiples, reject nonexistent local times and require explicit offset for repeated times. No silent rounding. Exact alignment origin and DST rules await approval.
+- BR07: emergency admission closure is distinct from reducing committed capacity. Block affected new demand, identify impacted bookings, holds and queue commitments, and resolve explicitly with audit and notification. Proposed authorized provider/admin control and customer agreement for reassignment. Never silently delete or move commitments.
+- BR08: enforce approved precedence consistently in search and commit; proposed rejection of equal-priority conflicts. Revalidate schedule versions and sparse interval initialization under concurrent edits.
+- BR13: enforce capacity across all affected intervals and modes including holds and queue commitments. Reject conflicting reductions; serialize or atomically revalidate edits with allocations. Proposed explicit effective timestamp and preservation of existing holds until expiry or authorized release. Emergency downtime follows BR07, not an unrecorded capacity reduction.
+
+Eight of 17 starting policies are selected. Nine remain unselected; detailed limits and NFR acceptance thresholds remain open. No implementation, merge or technology adoption authorized.

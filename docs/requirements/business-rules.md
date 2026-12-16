@@ -1,6 +1,6 @@
 # Owner decision register
 
-**Twelve starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
+**Fifteen starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
 
 ## Decisions that change the booking promise
 
@@ -54,7 +54,7 @@ Owner approval in project review applies to starting policies only, not final ac
 - BR03: acquire all required capacity atomically; use authoritative database time; reject confirmation at or after expiry; convert without double counting; release exactly once despite delayed jobs and retries. Test before/at/after expiry and concurrent confirmation/cancellation. No renewal and one active hold per verified actor per tenant are proposed, not approved.
 - BR17: scope keys by tenant, actor and operation; bind payload; authorize replay; atomically commit outcome, allocations and outbox; reconcile uncertain results before new intent. Expired retries must not silently create another operation. Define a durable identity or verifiable expiry mechanism that survives cleanup and recovery; deleting the only key record cannot establish safety. Proposed: 24 hours from first accepted request, no automatic extension, explicit reconciliation after expiry. Test lost responses, changed payload, concurrent retries, expiry, cleanup and restore. Exact retention and privacy policy remain open.
 
-P01-01 remains awaiting owner decisions; the other five starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
+P01-01 remains awaiting owner decisions; the other two starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
 
 ## Owner selections — scheduling and capacity (2026-12-16)
 
@@ -96,4 +96,26 @@ Owner approved these starting policies for requirements review only. Exact limit
 - BR06: elapsed grace alone flags review, never confirms absence or releases capacity. Require authorized staff and valid attendance/state checks; completion and no-show cannot both win; correction must preserve audit and never restore capacity unsafely. Proposed: flag at exactly ten minutes, assigned staff records attendance and completion. Queue missed-call grace and additional checked-in/in-service states are not approved by this selection.
 - BR09: enforce tenant-scoped verified customer overlap checks atomically across resources, including concurrent requests and reschedules. Proposed: include active timed holds and confirmed appointments, allow adjacent half-open intervals, require explicit authorized exception with reason. Exceptions never bypass physical capacity or tenant isolation. No cross-tenant identity lookup; queue tokens without assigned intervals need separate eligibility rules.
 
-Twelve of 17 starting policies are selected. BR11, BR12, BR14, BR15 and BR16 remain unselected. Detailed limits, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.
+At batch 3, twelve of 17 starting policies were selected; see batch 4 below. Detailed limits, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.
+
+## Owner selections — identity, tenancy and privacy (2026-12-16)
+
+Owner approved starting policies for requirements review only. Exact limits, legal applicability and final acceptance remain pending.
+
+| ID | Selected policy | Remaining limits and decisions |
+|---|---|---|
+| BR11 | Single-use expiring email or mobile OTP, scoped guest sessions, abuse protection and fresh identity proof for account linking | Channel selection and fallback, challenge lifetime, attempt/resend limits, session scope and expiry, recovery, linking conflicts, provider outage and messaging budget. |
+| BR12 | Block new business activity during tenant suspension; preserve restricted audited resolution access; separately authorize reactivation and deletion | Suspension reasons and authority, security lockdown exceptions, exact actor-operation matrix, effective boundary, existing holds/tokens, worker behavior, reactivation reconciliation and deletion prerequisites. |
+| BR16 | Purpose-specific retention, data minimization, authorized export and deletion, controlled anonymization, backup expiry and restoration safeguards | Applicable jurisdictions and legal obligations, data inventory and owners, retention periods and triggers, export/deletion deadlines, legal holds, anonymization criteria, downstream copies, backup rotation and durable idempotency evidence. |
+
+### Correctness and proposed refinements
+
+- BR11: bind challenge to tenant, destination and purpose; use secure randomness and keyed digest, never log OTP; atomically consume once and enforce expiry/attempt limits. Prevent enumeration and destination flooding using layered controls. Scope guest access to verified authorized operations; contact possession is not legal identity. Linking requires authenticated account plus fresh proof and conflict checks, never automatic contact-only merge. Proposed six digits, five-minute expiry, five attempts, 60-second resend cooldown, three requests per five minutes per destination plus layered limits, 30-minute guest session; all exact limits pending. Email-first where practical; provider and spend approval separate.
+- BR12: enforce tenant state at authorization and mutation commit with a defined ordering against suspension; stale tokens, caches, connections, AI and jobs must not bypass restrictions. Preserve existing commitments and safe cleanup; resolution permissions must be narrowly scoped and audited. Security incident lockdown may require stricter access. Reactivation requires authorization and reconciliation; deletion is separate and subject to BR16. Proposed no automatic deletion and suspension until explicit reactivation. Exact permission matrix and authority pending.
+- BR16: minimize collection, encrypt sensitive data, mask PII in telemetry, enforce tenant-scoped export/correction/deletion, preserve applicable legal holds, verify deletion across live stores and downstream copies, and prevent restored backups from re-exposing deleted PII before reopening access. Anonymization must resist reidentification; pseudonymization alone is not anonymization. Retain only necessary deletion evidence and reconcile BR17 expired-key safeguards with privacy. Proposed retention for review: notification/application logs 30 days, traces 7 days, detailed metrics 30 days, aggregate metrics 12 months, security audit 12 months, booking history 24 months after terminal state, inactive PII review after 12 months, no persistent raw AI content by default, AI tool audit metadata 90 days, backups 30 days; full idempotency response 24 hours subject to BR17 and privacy review. These are not legally validated or approved periods. Determine applicability of India's DPDP framework, GDPR where applicable, and other jurisdiction-specific duties before deployment; no compliance claim.
+
+### Acceptance extensions
+
+Extend existing matrix scenarios mapped to BR11, BR12 and BR16: concurrent OTP consumption, expired challenge, abuse limits, unauthorized linking and guest access; suspension racing booking commit, stale credentials, prohibited jobs, unauthorized reactivation; tenant-scoped export/deletion, retention eligibility, legal holds, downstream cleanup, restore safeguards and expired-key reconciliation. Verify exact requirement/test IDs against the traceability matrix during final P01-01 review; no tests executed here.
+
+Fifteen of 17 starting policies are selected. BR14 and BR15 remain unselected. Detailed limits, privacy obligations, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.

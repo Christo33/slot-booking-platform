@@ -1,4 +1,4 @@
-# Project specification — proposed baseline v1.1
+# Project specification — proposed baseline v1.2
 ## Purpose and scope
 A reusable slot booking platform demonstrating production-oriented engineering with low business complexity. All P0/P1/P2 engineering capabilities are in scope for the first complete release, delivered incrementally. No payments, accounting, complex pricing or recommendation engine. No medical records required.
 ## Confirmed functional requirements
@@ -25,3 +25,5 @@ FR01→P06; FR02/09→P07; FR03→P08; FR04→P09; FR05/06/07→P10/P12/P13; FR0
 
 ## Requirement decision status
 Confirmed scope remains FR01–FR11 and P0/P1/P2 for the first complete release. Proposed defaults are not approved business rules. Resolve affected rules in docs/requirements/business-rules.md and map requirements to acceptance evidence in docs/requirements/traceability.md. NFR targets are hypotheses until measured. Define SLI denominators, workload distribution, latency boundary, device/network conditions and regression tolerances before the relevant test. Security and capacity invariants are release gates, not negotiable performance targets.
+
+NFR09: database standards alignment and data quality. Apply the database engineering guidelines and evidence matrix under docs/database/ before approving P03 design; verify relevant controls continuously. No formal ISO conformity claim without applicable normative requirements, scope and independent evidence. Hardware sizing remains deferred.

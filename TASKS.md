@@ -72,3 +72,16 @@ documentation_updates: []
 approval_required: true
 ```
 Populate fields with concrete values before implementation; blank template is not authorization. Split broad work packages just in time. P00-01 is the next planning task, not a hardware survey.
+
+## Database standards work packages (v1.2)
+These are planning work packages, pending separate task approval; no application code authorized.
+| ID | Scope | Acceptance evidence |
+|---|---|---|
+| P01-02 | Standards applicability and quality requirements | Reviewed matrix, source editions, scope, measurable quality rules |
+| P03-01A | Logical model and normalization | Candidate keys, dependencies, 3NF/BCNF analysis and justified exceptions |
+| P03-01B | Physical model and dictionary | Types, naming, constraints, tenant keys, Citus compatibility plan |
+| P03-01C | Integrity and concurrency | State machines, lock order, invariants, reconciliation and negative tests planned |
+| P03-01D | Governance and permissions | Classification, retention, ownership, access matrix and audit design |
+| P03-01E | Migration and performance design | Expand/contract, recovery, workload and benchmark plan |
+| P03-01F | Design review | Standards matrix evidence, ADRs and owner approval |
+P01-02 precedes P03 review; P03-01A–F refine P03-01, not new parallel implementation. P03-02 API contracts must agree with dictionary and timestamp rules. P05 establishes actual migration checks. Every DB task updates relevant evidence.

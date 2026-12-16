@@ -1,6 +1,6 @@
 # Slot Booking Platform
 A planned reusable web and mobile scheduling platform for time-slot and queue-based reservations. The project targets secure multi-tenancy, configurable capacity, atomic resource allocation, reliable messaging and measurable performance with controlled operating costs.
-**Status:** Foundation v1.1 planning draft; application implementation not started. No application, deployment or benchmark results are available yet.
+**Status:** Foundation v1.2 planning draft; application implementation not started. No application, deployment or benchmark results are available yet.
 ## Documentation
 - [Project specification](PROJECT_SPECIFICATION.md): requirements and acceptance criteria.
 - [Architecture](ARCHITECTURE.md): proposed stack, database, request flows, messaging and AI boundaries.
@@ -14,3 +14,6 @@ Setup commands, actual screenshots, API examples and benchmark reports will be a
 ## Planning gates
 [Decision gates and documentation roadmap](docs/planning/design-gates.md) · [Business rules](docs/requirements/business-rules.md) · [Traceability](docs/requirements/traceability.md) · [Compatibility and environments](docs/planning/compatibility.md) · [Performance protocol](docs/testing/performance-protocol.md) · [Security governance](SECURITY.md).
 Start with P00-01 software compatibility planning. Hardware inventory and infrastructure sizing are deferred; record the actual execution environment whenever measuring performance.
+
+## Database engineering
+[Standards and conventions](docs/database/database-standards.md) · [Normalization and integrity](docs/database/normalization-integrity.md) · [Data governance and quality](docs/database/data-governance.md) · [Migration and performance](docs/database/migration-performance.md) · [Standards alignment matrix](docs/database/standards-compliance-matrix.md). These are design requirements, not certification or completed implementation.

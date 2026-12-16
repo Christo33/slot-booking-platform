@@ -21,3 +21,5 @@ Probability is a qualitative planning estimate, not observed frequency. Owners a
 | Unknown production sizing | High | Medium | SRE | Deferred until workload evidence/deployment decision; not a development gate |
 | Misleading benchmark comparison | High | High | Performance | Fixed workload, environment, repetitions and raw results |
 Review risks at each milestone; record trigger, mitigation status, evidence and owner approval. No paid mitigation without approval.
+
+Additional v1.2 risks (open): unsupported compliance claims (high impact; proposed owner security/governance; close with verified scope, editions and evidence); uncontrolled denormalization (critical; database owner; close with ADR, atomic reconciliation and tests); unsafe schema migration (critical; database owner; close with compatibility, rehearsal and recovery evidence). Likelihood is provisionally medium for each; actual owners pending.

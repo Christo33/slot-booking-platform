@@ -7,3 +7,21 @@ Before application coding, configure protected main and required CI checks; docu
 
 ## Autonomous session checkpoints
 Use 60-minute advance-approved batches under AGENTS.md. Routine in-scope commits, feature-branch pushes and draft PR updates need no repeated approval once explicitly authorized in the batch. Checkpoint by logical completion and session end rather than waiting for the usual 2–3 hour cadence. Keep incomplete work clearly marked; do not bypass CI or merge. Report evidence and next batch for owner approval. Mandatory platform permission prompts and repository governance remain unchanged.
+
+## Foundation checks
+
+From the checkout root use Python 3 and Git. Stage the intended changes first because the secret scan reads the index, while the documentation checker reads working files.
+
+```sh
+python3 -I scripts/check_requirements.py
+python3 -I scripts/test_check_requirements.py
+python3 -I scripts/scan_tracked.py --self-test
+python3 -I scripts/scan_tracked.py
+git diff --cached --check
+```
+
+The Foundation workflow runs on push, pull request and manual dispatch with read-only contents, pinned checkout and no persisted credentials. Use the public repository standard runner only. The scanner checks indexed content for selected high-confidence patterns and environment filenames. It does not cover history, all credential types, dependency advisories or authorization behavior. On a real finding restrict access and rotate the credential before remediation per SECURITY.md. Keep comprehensive secret scanning and security review as separate gates.
+
+The design reviewer can use python3 scripts/check_design.py with PyYAML, optionally --schema followed by the local OAI 3.0.3 JSON schema with jsonschema installed. python3 scripts/check_wireframes.py requires Playwright and Chromium. These optional tools are available on the review machine and are not project dependencies or CI pass claims.
+
+Before scaffolding, the owner must approve repository settings, enable protected main with pull-request review, require the observed Foundation checks job and prevent force pushes and unauthorized bypass. Verify effective rules through GitHub and exercise rejection on a disposable PR without changing main. Never rely on a workflow file alone. Update required checks as application projects appear following the [testing cadence](docs/testing/performance-protocol.md). No claim of protection until verified.

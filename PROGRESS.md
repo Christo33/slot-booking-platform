@@ -102,3 +102,42 @@ Local checks passed for design, wireframes, requirements, negative documentation
 PR #4 gained the unchanged reviewed Foundation workflow and scanner from PR #6 at fe713a8. Hosted push and PR Foundation checks passed on that head. PR #5 must be retargeted and checked against main after the first merge. GitHub still reports main unprotected with no effective rules at 9650608. Branch protection PUT returned HTTP 403, Resource not accessible by integration. No merges or application scaffolding. The governance requirement applies to both frontend and backend. Changing that sequencing would require an explicit roadmap change.
 
 Reviewed PR #7 and preserved the prior PostgreSQL/Citus results without repeating the spike. Documented mandatory scope reset, role and transaction regressions. Verified NestJS 12.7.2 and Fastify 5.12.10 in a disposable probe. See compatibility notes for commands and scope. No application performance measurements.
+
+## SESSION-008 • Isolated application foundation
+
+Owner approved feature-branch P05-01 development from the reviewed stack before
+main protection and prerequisite merges. The exception is documented in
+CONTRIBUTING.md. The branch starts at PR #7 commit 2aff9c1. PR #4's later
+fe713a8 adds the same workflow and secret scanner already present in the stack.
+Integration and deployment gates remain.
+
+DEV-01–DEV-06 implemented Nx/pnpm, strict TypeScript, the Nest/Fastify health
+API, the Next and Expo shells, minimal shared contracts and validation, local
+Citus configuration, and application CI. The API uses a real PostgreSQL query
+for configured readiness. The web fetches it through a same-origin server
+route, and the native shell accepts an explicit reachable API origin.
+Authentication, booking and tenant administration are future work.
+
+Node 24.24.0, pnpm 11.25.0, Nx 24.1.1, TypeScript 6.0.3, NestJS 12.7.2,
+Fastify 5.12.10, Next 16.5.2, Expo 58.1.3, React Native 0.88.2, React 19.3.0,
+and pg 8.22.0. The frozen workspace resolves one Fastify version. Dependency
+audit identified two moderate and one low minimatch advisories in the Expo/Nx
+dependency graph, with zero high or critical findings. No overrides or
+advisory exclusions were added.
+
+Frozen install, formatting, lint, all three type checks and builds, the five
+HTTP/configuration tests with the local database, documentation validators,
+contract checker and Chromium layout and keyboard checks passed locally.
+Expo Metro returned packager-status:running. Android export produced a
+1,497,525-byte Hermes bundle in the measured run. Native runtime,
+physical-device results and mobile API round-trip evidence remain open.
+
+DEV-07 local measurements used Linux x86-64, Node 24.24.0 and five visible CPUs.
+The workspace build in one run took 21.65 seconds including pnpm overhead.
+scripts/smoke_foundation.py measured the first HTTP response at 1,175 ms for
+the built API and 1,001 ms for the built web server. Fifty sequential
+loopback liveness requests had median 1.58 ms and p95 2.65 ms. The initial HTML
+referenced 177,169 gzip-compressed bytes of JavaScript response bodies.
+Measured process RSS was 107,524 kB for API and 142,744 kB for web.
+These smoke measurements are separate from Brotli, production workload and
+device acceptance.

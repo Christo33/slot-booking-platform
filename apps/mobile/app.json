@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Slot Booking",
+    "slug": "slot-booking",
+    "version": "0.1.0",
+    "android": { "package": "com.slotbooking.foundation" },
+    "ios": { "bundleIdentifier": "com.slotbooking.foundation" }
+  }
+}

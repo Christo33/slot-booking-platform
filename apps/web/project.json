@@ -1,0 +1,4 @@
+{
+  "name": "web",
+  "implicitDependencies": ["contracts", "validation", "config", "design-tokens"]
+}

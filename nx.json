@@ -1,0 +1,18 @@
+{
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "typecheck": {
+      "cache": false
+    }
+  },
+  "namedInputs": {
+    "default": [
+      "{projectRoot}/**/*",
+      "{workspaceRoot}/libs/**/*",
+      "{workspaceRoot}/tsconfig.base.json"
+    ]
+  }
+}

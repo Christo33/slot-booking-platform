@@ -1,0 +1,4 @@
+{
+  "name": "api",
+  "implicitDependencies": ["contracts", "validation", "config", "design-tokens"]
+}

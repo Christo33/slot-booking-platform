@@ -1,0 +1,14 @@
+services:
+  database:
+    image: citusdata/citus@sha256:b6c0eedfe3fb7ec3d9d4567b816451738e28eea79df3c8a0b06728140fc6cf94
+    environment:
+      POSTGRES_DB: slot_foundation
+      POSTGRES_USER: slot_local
+      POSTGRES_PASSWORD: ${SLOT_LOCAL_DB_PASSWORD:?Set a local database password}
+    ports:
+      - '127.0.0.1:${SLOT_LOCAL_DB_PORT:-55432}:5432'
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'slot_local', '-d', 'slot_foundation']
+      interval: 2s
+      timeout: 2s
+      retries: 30

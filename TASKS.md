@@ -90,4 +90,6 @@ These are planning work packages, pending separate task approval; no application
 P01-02 precedes P03 review; P03-01A–F refine P03-01, not new parallel implementation. P03-02 API contracts must agree with dictionary and timestamp rules. P05 establishes actual migration checks. Every DB task updates relevant evidence.
 
 ## Session batch contract
-Record batch ID, explicit task IDs, dependency order, objective, scope/out of scope, allowed files/branch, acceptance checks, permitted Git actions, 60-minute target, approval reference and stop conditions. Record actual start/end if available, completed/blocked/unfinished tasks and evidence. Do not include tasks whose design or mandatory approval gates are unresolved. Policy approval is not batch approval.
+Record batch ID, explicit task IDs, dependency order, objective, scope/out of scope, allowed files/branch, acceptance checks, permitted Git actions, 30-minute target, approval reference and stop conditions. Record actual start/end if available, completed/blocked/unfinished tasks and evidence. Do not include tasks whose design or mandatory approval gates are unresolved. Policy approval is not batch approval.
+
+Each implementation batch specifies affected automated checks, mandatory broader checks, CI evidence and pending-check handling. Keep scope small enough for the 30-minute target; do not mark tasks done before required results are available.

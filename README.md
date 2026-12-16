@@ -1,6 +1,6 @@
 # Slot Booking Platform
 A planned reusable web and mobile scheduling platform for time-slot and queue-based reservations. The project targets secure multi-tenancy, configurable capacity, atomic resource allocation, reliable messaging and measurable performance with controlled operating costs.
-**Status:** Foundation v1.2.1 planning draft; application implementation not started. No application, deployment or benchmark results are available yet.
+**Status:** Foundation v1.2.1 merged; automation-first policy revision in review; application implementation not started. No application, deployment or benchmark results are available yet.
 ## Documentation
 - [Project specification](PROJECT_SPECIFICATION.md): requirements and acceptance criteria.
 - [Architecture](ARCHITECTURE.md): proposed stack, database, request flows, messaging and AI boundaries.
@@ -19,4 +19,6 @@ Start with P00-01 software compatibility planning. Hardware inventory and infras
 [Standards and conventions](docs/database/database-standards.md) · [Normalization and integrity](docs/database/normalization-integrity.md) · [Data governance and quality](docs/database/data-governance.md) · [Migration and performance](docs/database/migration-performance.md) · [Standards alignment matrix](docs/database/standards-compliance-matrix.md). These are design requirements, not certification or completed implementation.
 
 ## Development sessions
-Codex follows AGENTS.md and TASKS.md with explicitly advance-approved 60-minute bounded task batches. Policy approval does not authorize application coding; planning gates and separate approval for major decisions, spending, merge and deployment remain in force.
+Codex follows AGENTS.md and TASKS.md with explicitly advance-approved 30-minute bounded task batches. Policy approval does not authorize application coding; planning gates and separate approval for major decisions, spending, merge and deployment remain in force.
+
+Routine verification uses reusable automated tests and CI, with AI focused on implementation and targeted failure diagnosis. Automation setup begins at P05; no application or CI implementation yet.

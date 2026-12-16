@@ -3,6 +3,8 @@ Probability is a qualitative planning estimate, not observed frequency. Owners a
 | Risk | Impact | Likelihood | Proposed owner | Closure evidence |
 |---|---|---|---|---|
 | Stack scope explosion | High | High | Architecture | Justified dependencies and staged profiles |
+| Nest adapter pins affected Fastify 5.12.8 | High | High | API/security | Block adoption until patched resolution and negative tests per [P00](compatibility.md) |
+| Nx compiler or Expo native version drift | High | Medium | Tooling | Align peer ranges and SDK manifest, verify frozen builds on each target |
 | Citus/RLS/CDC incompatibility | High | Medium | Database | Compatibility matrix and approved real spike |
 | Hot tenant/resource | High | High | Database | Skew/lock tests and topology decision |
 | Sparse buckets/schedule race | Critical | High | Booking | Approved protocol and race tests |

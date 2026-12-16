@@ -23,3 +23,5 @@ This is a planned RTM, not evidence of implementation. All tests below are pendi
 | NFR08 recovery | P05 onward/P23 | Actual restore, reconciliation and RTO/RPO |
 | NFR09 database standards and quality | P01-02/P03-01A–F/P05 onward | Reviewed applicability matrix, normalization, dictionary, constraints, quality checks, migration/recovery and performance evidence |
 Define measurable thresholds and exact test IDs before affected execution; do not mark passed until verified. Target values remain in PROJECT_SPECIFICATION.md.
+
+[P00-01 and P00-02 planning evidence](../planning/compatibility.md) supports NFR06 through staged service activation and explicit cost approval. No operating cost measurement yet. API security validation remains blocked on the Fastify pin.

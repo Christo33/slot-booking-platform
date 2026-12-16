@@ -8,7 +8,9 @@ Probability is a qualitative planning estimate, not observed frequency. Owners a
 | Citus/RLS/CDC incompatibility | High | Medium | Database | Compatibility matrix and approved real spike |
 | Hot tenant/resource | High | High | Database | Skew/lock tests and topology decision |
 | Sparse buckets/schedule race | Critical | High | Booking | Approved protocol and race tests |
-| Queue/timed capacity sharing | Critical | High | Product/booking | Approved admission rules and invariant tests |
+| Queue promise conflicts with timed use | Critical | High | Product/booking | Resolve [BR10 and BR03](../requirements/business-rules.md) together. Require mixed admission and expiry evidence AT05, AT07 and AT12. |
+| Lost response after idempotency record expiry | Critical | Medium | Product/API | Define BR17 retention and reconciliation. Verify AT12 and AT19 before relying on replay. |
+| Unclear load and availability denominators | High | Medium | Product/operations | Approve [NFR02 and NFR03 measurement boundaries](../requirements/srs.md) before AT13 and AT14. |
 | Hold expiry/reschedule races | Critical | High | Booking | State transitions and concurrency evidence |
 | Ledger/counter drift | Critical | Medium | Database | Atomic writes and reconciliation tests |
 | Duplicate external notifications | Medium | High | Messaging | Dedup/retry/reconciliation evidence |

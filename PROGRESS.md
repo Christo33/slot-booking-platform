@@ -11,7 +11,8 @@ Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | P00-01 | Merged in PR #3 | Decision process and capability checklist |
 | P00-02 | Merged in PR #3 | [Core evidence, adoption blockers and schedule](docs/planning/compatibility.md) |
 | P01-01 | Documentation complete | [Approved rules](docs/requirements/business-rules.md) and [quality targets](docs/requirements/nfr.md) linked to [acceptance scenarios](docs/requirements/traceability.md) |
-| P01-02 through P04 | Pending | Standards, design and UX |
+| P01-02 | Pending edition verification and owner review | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
+| P02 through P04 | Pending | Design and UX |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
 Record task ID, status (pending/approved/in progress/blocked/in review/done), dependencies, commit/PR, commands, results, skipped checks, risk and next action. No task is done without evidence. Branch protection, CI, approved pins, physical schema, API and provider choices remain unverified or pending.
@@ -43,3 +44,7 @@ P01-01 documentation passed at 10:08 UTC. Updated README, project specification,
 
 - python3 scripts/check_requirements.py passed (0) after correcting a case-sensitive checker literal. 14 documents, 75 local links, 11 FR, 9 NFR, 17 BR, 20 AT and 10 workload profiles. python3 /tmp/review003.py (temporary staged diff and baseline comparison) and git diff --cached --check passed (0).
 - No application, benchmark, UI, compliance or production evidence. No paid resources. Exact network parameters, detailed manual and security checks and any additional test cadence require confirmation before execution. Preserve adoption, legal, security, topology and spending gates. Revert the documentation checkpoint to roll back.
+
+P01-02 followed documentation checkpoint 9a9125b. At 10:12 UTC the applicability review covered 12 references and five measurable quality rules. Updated the standards matrix, database conventions, normalization, data governance, validator and this record. Source editions and owner review block completion. ISO, RFC Editor, Datatracker and IANA requests via curl -fsSL returned HTTP 403 even on retry. IETF Tools metadata for RFC 3339, 9562 and 3629 and upstream tz tag 2026f were accessible (0). No normative text or ISO edition verified.
+
+python3 scripts/check_requirements.py passed (0) across 19 documents and 88 local links. python3 /tmp/check003_negative.py passed (0) with a clean control and eight rejected mutations in temporary copies. git diff --cached --check and git diff --check origin/main passed (0). No schema or runtime changes. Revert this documentation commit for rollback. Next, verify ISO parts and editions and obtain owner review before P02.

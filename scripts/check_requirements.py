@@ -49,7 +49,24 @@ check("All 17 rules are approved" in rules.read_text() and "Owner-approved" in q
 for term in ("Timed holds only", "no queue holds", "no priority", "At or after 24h"):
     check(term in rules.read_text(), f"review policy change: {term}")
 
-files = [*REQ.glob("*.md"), *ROOT.glob("docs/planning/*.md"), protocol, spec,
+database = ROOT / "docs/database"
+standards = database / "standards-compliance-matrix.md"
+references = ["ISO/IEC 9075", "ISO/IEC 11179", "ISO/IEC 25012", "ISO 8601",
+              "RFC 3339", "RFC 9562", "RFC 3629", "IANA timezone database",
+              "ISO/IEC 27001", "ISO/IEC 27002", "ISO/IEC 27701", "ISO 22301"]
+records = rows(standards, r"(?:ISO[^|]+|\[(?:RFC|IANA)[^|]+)")
+check(len(records) == len(references), "standards coverage")
+for name, row in zip(references, records):
+    check(len(row) == 5 and all(cell.strip() for cell in row), name)
+    source, scope, phase, evidence, limit = row
+    check(source.strip().lstrip("[").split("]")[0] == name, name)
+    check(re.search(r"N?FR\d+", scope) and re.search(r"P\d+", phase)
+          and re.search(r"AT\d+", evidence), f"{name}: missing mapping")
+dq = rows(database / "data-governance.md", r"DQ\d+")
+check([r[0].strip() for r in dq] == sequence("DQ", 5)
+      and all(len(r) == 3 and "AT" in r[2] for r in dq), "data quality coverage")
+
+files = [*database.glob("*.md"), *REQ.glob("*.md"), *ROOT.glob("docs/planning/*.md"), protocol, spec,
          *(ROOT / name for name in ("README.md", "ARCHITECTURE.md", "PROGRESS.md",
                                     "TESTING_STRATEGY.md"))]
 stale = re.compile(r"await(?:s|ing) owner decisions|queue policy remains open|"
@@ -79,4 +96,4 @@ for path in files:
             check(i+1 < len(lines) and re.fullmatch(r"\|(?: *:?-{3,}:? *\|)+", lines[i+1]),
                   f"{path}:{i+1}: table separator")
         check(line.endswith("|") and line.count("|") == width, f"{path}:{i+1}: columns")
-print(f"{len(files)} documents, {links} local links, 11 FR, 9 NFR, 17 BR, 20 AT, 10 workloads OK")
+print(f"{len(files)} documents, {links} local links, 11 FR, 9 NFR, 17 BR, 20 AT, 10 workloads, 12 references, 5 DQ rules OK")

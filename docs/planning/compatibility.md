@@ -63,3 +63,7 @@ Fastify 5.12.8 is affected by [header validation bypass](https://github.com/fast
 | P19–20 | AI protocol, authorization and cost controls, telemetry export and retention. Validate any earlier instrumentation, storage, optional CDC or comparison tools before first use. |
 
 Hardware inventory and infrastructure sizing remain deferred.
+
+## SESSION-005 • Pre-adoption recheck
+
+2026-12-16. npm view @nestjs/platform-fastify@latest version dependencies.fastify returned 12.7.1 and exact 5.12.8. npm view fastify version returned 5.12.10. GitHub upstream Fastify security advisories still list 5.12.9 as the fixed version for the three findings above. The blocking adapter has not been installed. Preserve the upstream compatibility and negative-test gate. GitHub reported main unprotected and no required status checks. The proposed Foundation workflow uses the GitHub checkout action v7.0.1 at its resolved immutable commit (MIT). No application adoption is implied.

@@ -80,3 +80,9 @@ P03-01A–E and P03-02 are proposals. Owner approval, DDL review, real PostgreSQ
 ### Independent P04-01 study
 
 13:18 UTC. Added docs/design/{ux.md,wireframes.html,tokens.css}, scripts/check_wireframes.py and updated the documentation fixture and progress. python3 scripts/check_wireframes.py initially encountered Chromium local file navigation policy. Rendering the static HTML and CSS as in-memory content in offline mode passed (0) at 320, 390, 768 and 1280 CSS pixels plus 320 at 200% text. Verified three responsive panel layouts, no document overflow, navigation minimum height and Tab order. python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py passed (0). Static wireframes only. No application, device, WCAG, performance or UAT acceptance. Revert this draft to roll back. No expenditure.
+
+### Independent P05-02 governance proposal
+
+13:19 UTC. Branch ci/session-005-governance based on the design draft. Added .github/workflows/foundation.yml and scripts/scan_tracked.py. Updated CONTRIBUTING.md, compatibility evidence and progress. No settings changes. The local commands in CONTRIBUTING.md passed (0) including five synthetic secret detections and one clean control. Hosted execution and enforced required checks need separate confirmation. GitHub branch API reported main unprotected and no required checks. Actions permissions lookup returned HTTP 403. npm view initially failed with an unwritable default cache and succeeded with npm_config_cache=/tmp/npm005. The adapter still pins affected Fastify 5.12.8. No application or benchmark executed. No paid resources. Revert this checkpoint to remove the workflow proposal.
+
+Application scaffolding is blocked by design and security review, separate repository settings approval, effective protection and required CI, and dependency gates. See draft PR #5 for design review. No automatic progression.

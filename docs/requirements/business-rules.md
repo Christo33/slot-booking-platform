@@ -1,6 +1,6 @@
 # Owner decision register
 
-**Eight starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
+**Twelve starting policies are owner-approved; detailed acceptance remains open for all 17 decisions.** Except for the explicitly recorded selections below, recommendations are not approved. Apply the [SRS invariants](srs.md) under every option. The [matrix](traceability.md) maps each decision to requirements and prospective tests.
 
 ## Decisions that change the booking promise
 
@@ -54,7 +54,7 @@ Owner approval in project review applies to starting policies only, not final ac
 - BR03: acquire all required capacity atomically; use authoritative database time; reject confirmation at or after expiry; convert without double counting; release exactly once despite delayed jobs and retries. Test before/at/after expiry and concurrent confirmation/cancellation. No renewal and one active hold per verified actor per tenant are proposed, not approved.
 - BR17: scope keys by tenant, actor and operation; bind payload; authorize replay; atomically commit outcome, allocations and outbox; reconcile uncertain results before new intent. Expired retries must not silently create another operation. Define a durable identity or verifiable expiry mechanism that survives cleanup and recovery; deleting the only key record cannot establish safety. Proposed: 24 hours from first accepted request, no automatic extension, explicit reconciliation after expiry. Test lost responses, changed payload, concurrent retries, expiry, cleanup and restore. Exact retention and privacy policy remain open.
 
-P01-01 remains awaiting owner decisions; the other nine starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
+P01-01 remains awaiting owner decisions; the other five starting policies and NFR measurement thresholds are not approved. Preserve all existing adoption and security gates. No implementation authorized.
 
 ## Owner selections — scheduling and capacity (2026-12-16)
 
@@ -76,4 +76,24 @@ Owner approved the following starting policies for requirements review only. Exa
 - BR08: enforce approved precedence consistently in search and commit; proposed rejection of equal-priority conflicts. Revalidate schedule versions and sparse interval initialization under concurrent edits.
 - BR13: enforce capacity across all affected intervals and modes including holds and queue commitments. Reject conflicting reductions; serialize or atomically revalidate edits with allocations. Proposed explicit effective timestamp and preservation of existing holds until expiry or authorized release. Emergency downtime follows BR07, not an unrecorded capacity reduction.
 
-Eight of 17 starting policies are selected. Nine remain unselected; detailed limits and NFR acceptance thresholds remain open. No implementation, merge or technology adoption authorized.
+At batch 2, eight of 17 starting policies were selected; see batch 3 below. Detailed limits and NFR acceptance thresholds remain open. No implementation, merge or technology adoption authorized.
+
+## Owner selections — booking lifecycle (2026-12-16)
+
+Owner approved these starting policies for requirements review only. Exact limits and final acceptance remain pending.
+
+| ID | Selected policy | Remaining limits and decisions | Acceptance mapping |
+|---|---|---|---|
+| BR04 | Configurable cancellation cutoff, default 60 minutes, authorized staff exceptions | Configuration range, cutoff equality, actor permissions, late and in-service cancellation, queue withdrawal, notice obligations and policy version for existing bookings. | FR08, FR11; AT08, AT11, AT12 |
+| BR05 | Atomic rescheduling, default three successful moves per booking; preserve original on failure | Configuration range, cutoff, successful move counting, failed-attempt limits, service/provider substitution, booking identity and policy version. | FR06, FR08; AT06, AT08, AT12 |
+| BR06 | Configurable ten-minute no-show grace period, automatic flag and authorized staff confirmation | Grace range and boundary, attendance proof, completion authority, late arrivals, correction, queue missed calls and capacity reuse. | FR05, FR08; AT05, AT08, AT12 |
+| BR09 | Reject overlapping appointments within the same tenant by default, with audited authorized exceptions | Covered states and holds, verified guest matching, exception authority and reason, queue eligibility, adjacent intervals and policy changes. | FR04, FR08, FR09, NFR01; AT04, AT08, AT09, AT12 |
+
+### Correctness and proposed refinements
+
+- BR04: authorize and validate deadline and current state atomically; release remaining capacity exactly once; retain history and invalidate obsolete reminders. Proposed: allow at exact cutoff, deny after unless authorized exception with recorded reason. Define in-service and queue paths separately. No cancellation charges.
+- BR05: atomically validate net demand across old and new intervals/resources; failed replacement leaves original unchanged; concurrent move/cancel/replay cannot create multiple active versions or increment counters twice. Proposed: count committed successful moves only, preserve booking ID and version history, same cutoff as cancellation, separate failed-attempt rate limits. Service/provider substitution rules remain open.
+- BR06: elapsed grace alone flags review, never confirms absence or releases capacity. Require authorized staff and valid attendance/state checks; completion and no-show cannot both win; correction must preserve audit and never restore capacity unsafely. Proposed: flag at exactly ten minutes, assigned staff records attendance and completion. Queue missed-call grace and additional checked-in/in-service states are not approved by this selection.
+- BR09: enforce tenant-scoped verified customer overlap checks atomically across resources, including concurrent requests and reschedules. Proposed: include active timed holds and confirmed appointments, allow adjacent half-open intervals, require explicit authorized exception with reason. Exceptions never bypass physical capacity or tenant isolation. No cross-tenant identity lookup; queue tokens without assigned intervals need separate eligibility rules.
+
+Twelve of 17 starting policies are selected. BR11, BR12, BR14, BR15 and BR16 remain unselected. Detailed limits, NFR thresholds and final P01-01 acceptance remain pending. All adoption and security gates remain active. No implementation or merge authorized.

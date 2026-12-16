@@ -15,7 +15,8 @@ class RequirementsChecks(unittest.TestCase):
     def test_control_and_mutations(self):
         with tempfile.TemporaryDirectory() as directory:
             copy = Path(directory)
-            for path in [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), *ROOT.glob("docs/design/*.yaml"),
+            for path in [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), *ROOT.glob("docs/design/*.html"), *ROOT.glob("docs/design/*.css"),
+                         *ROOT.glob("docs/design/*.yaml"),
                          *ROOT.glob("docs/design/*.dot"), ROOT / CHECKER]:
                 target = copy / path.relative_to(ROOT)
                 target.parent.mkdir(parents=True, exist_ok=True)

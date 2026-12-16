@@ -14,7 +14,7 @@ Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | P01-02 | Conditionally accepted for planning | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
 | P02-01 | Design documented | [HLD, LLD, decisions and threat review](docs/design/system.md). Approval and implementation evidence pending. |
 | P03-01 and P03-02 | Review pending | [Schema design](docs/design/data.md), [transactions](docs/design/transactions.md) and [API](docs/design/api.md). P03-01F has no owner sign-off. |
-| P04 | Pending | Product review |
+| P04-01 | Draft | [Journeys and wireframes](docs/design/ux.md). Approval and device evidence pending. |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
 Record task ID, status (pending/approved/in progress/blocked/in review/done), dependencies, commit/PR, commands, results, skipped checks, risk and next action. No task is done without evidence. Branch protection, CI, approved pins, physical schema, API and provider choices remain unverified or pending.
@@ -76,3 +76,7 @@ python3 scripts/check_requirements.py, python3 scripts/test_check_requirements.p
 13:16 UTC. Added docs/design/{data.md,transactions.md,physical.dot,api.md,openapi.yaml}, scripts/check_design.py and updated the negative-test fixture, traceability, standards matrix and progress. python3 scripts/check_design.py --schema /tmp/openapi005.json passed (0) against the [OAI 3.0.3 schema](https://github.com/OAI/OpenAPI-Specification/blob/3.0.3/schemas/v3.0/schema.json) using existing PyYAML and jsonschema. 33 relations, 35 explicit FKs and 26 operations. Graphviz dot -Tsvg rendered the ERD. python3 scripts/check_requirements.py passed. python3 scripts/test_check_requirements.py initially failed on missing YAML in its temporary fixture and passed after including YAML and DOT. No SQL or product tests, measurements or paid resources.
 
 P03-01A–E and P03-02 are proposals. Owner approval, DDL review, real PostgreSQL/Citus compatibility spike authorization and evidence, permission review and publisher confirmation remain open. No change to authoritative requirements. Revert this checkpoint for rollback. Independent UX studies and governance checks can use approved FR/NFRs and existing docs without selecting a schema or starting application scaffolding.
+
+### Independent P04-01 study
+
+13:18 UTC. Added docs/design/{ux.md,wireframes.html,tokens.css}, scripts/check_wireframes.py and updated the documentation fixture and progress. python3 scripts/check_wireframes.py initially encountered Chromium local file navigation policy. Rendering the static HTML and CSS as in-memory content in offline mode passed (0) at 320, 390, 768 and 1280 CSS pixels plus 320 at 200% text. Verified three responsive panel layouts, no document overflow, navigation minimum height and Tab order. python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py passed (0). Static wireframes only. No application, device, WCAG, performance or UAT acceptance. Revert this draft to roll back. No expenditure.

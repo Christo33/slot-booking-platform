@@ -13,7 +13,7 @@ Setup commands, actual screenshots, API examples and benchmark reports will be a
 
 ## Planning gates
 [Decision gates and documentation roadmap](docs/planning/design-gates.md) · [Business rules](docs/requirements/business-rules.md) · [Traceability](docs/requirements/traceability.md) · [Compatibility and environments](docs/planning/compatibility.md) · [Performance protocol](docs/testing/performance-protocol.md) · [Security governance](SECURITY.md).
-Start with P00-01 software compatibility planning. Hardware inventory and infrastructure sizing are deferred; record the actual execution environment whenever measuring performance.
+Review the [P00 compatibility findings](docs/planning/compatibility.md) before P01. The NestJS adapter has an unresolved Fastify security pin. Hardware inventory and infrastructure sizing are deferred; record the actual execution environment whenever measuring performance.
 
 ## Database engineering
 [Standards and conventions](docs/database/database-standards.md) · [Normalization and integrity](docs/database/normalization-integrity.md) · [Data governance and quality](docs/database/data-governance.md) · [Migration and performance](docs/database/migration-performance.md) · [Standards alignment matrix](docs/database/standards-compliance-matrix.md). These are design requirements, not certification or completed implementation.

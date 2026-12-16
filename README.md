@@ -17,3 +17,6 @@ Start with P00-01 software compatibility planning. Hardware inventory and infras
 
 ## Database engineering
 [Standards and conventions](docs/database/database-standards.md) · [Normalization and integrity](docs/database/normalization-integrity.md) · [Data governance and quality](docs/database/data-governance.md) · [Migration and performance](docs/database/migration-performance.md) · [Standards alignment matrix](docs/database/standards-compliance-matrix.md). These are design requirements, not certification or completed implementation.
+
+## Development sessions
+Codex follows AGENTS.md and TASKS.md with explicitly advance-approved 60-minute bounded task batches. Policy approval does not authorize application coding; planning gates and separate approval for major decisions, spending, merge and deployment remain in force.

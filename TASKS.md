@@ -1,5 +1,5 @@
 # Task backlog
-Foundation v1.2.1 is a documentation review baseline; implementation tasks remain pending. Dependencies follow phase order unless explicitly approved; each row is a planning work package to split into small PR-sized tasks before coding. Acceptance requires actual evidence, relevant tests, documentation and approval. No task automatically authorizes the next.
+Foundation v1.2.1 is a documentation review baseline; implementation tasks remain pending. Dependencies follow phase order unless explicitly approved; each row is a planning work package to split into small PR-sized tasks before coding. Acceptance requires actual evidence, relevant tests, documentation and approval. No task automatically authorizes the next unless both are explicitly included in the same advance-approved batch and dependencies are satisfied.
 | ID | Task | Acceptance evidence |
 |---|---|---|
 | P00-01 | Software compatibility and development-first planning | Version/license validation plan, decision gates, environment capability checklist |
@@ -71,8 +71,10 @@ cost_impact:
 rollback_plan:
 documentation_updates: []
 approval_required: true
+batch_id:
+
 ```
-Populate fields with concrete values before implementation; blank template is not authorization. Split broad work packages just in time. P00-01 is the next planning task, not a hardware survey.
+Populate fields with concrete values before implementation; blank template is not authorization. Batch approval satisfies routine task approval for explicitly listed IDs only. Split broad work packages just in time. P00-01 is the next planning task, not a hardware survey.
 
 ## Database standards work packages (v1.2)
 These are planning work packages, pending separate task approval; no application code authorized.
@@ -86,3 +88,6 @@ These are planning work packages, pending separate task approval; no application
 | P03-01E | Migration and performance design | Expand/contract, recovery, workload and benchmark plan |
 | P03-01F | Design review | Standards matrix evidence, ADRs and owner approval |
 P01-02 precedes P03 review; P03-01A–F refine P03-01, not new parallel implementation. P03-02 API contracts must agree with dictionary and timestamp rules. P05 establishes actual migration checks. Every DB task updates relevant evidence.
+
+## Session batch contract
+Record batch ID, explicit task IDs, dependency order, objective, scope/out of scope, allowed files/branch, acceptance checks, permitted Git actions, 60-minute target, approval reference and stop conditions. Record actual start/end if available, completed/blocked/unfinished tasks and evidence. Do not include tasks whose design or mandatory approval gates are unresolved. Policy approval is not batch approval.

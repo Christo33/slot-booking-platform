@@ -29,3 +29,7 @@ bash scripts/spikes/citus.sh citusdata/citus@sha256:b6c0eedfe3fb7ec3d9d4567b8164
 ```
 
 Both distributed tables shared a colocation ID with two workers. Foreign key, duplicate primary key, negative-capacity writes and a unique index lacking the distribution key failed as expected. A transaction updating two resources and inserting two allocations rolled back all four effects. Sixteen concurrent commands against two colocated resources of capacity ten exhausted both without negative capacity or changes to the other tenant. The expanded run verified sequential tenant 1 and tenant 2 reads on one connection, default deny after each commit, and a denied write by the reader. These tests use representative fixtures. Full cross-shard transactions, actual booking commands, pooled authentication and production operations remain open.
+
+## Required regressions
+
+Repeat the digest-pinned harness for changes to PostgreSQL or Citus versions, coordinator/worker settings, tenant context, pooling, distributed grants or allocation transaction semantics. Require transaction-local tenant setting propagation and sequential tenant visibility on a reused connection, zero visibility after commit, denial of writes by the read-only role, and rollback and concurrent capacity isolation. Run these checks on the production-equivalent connection path before distributed adoption. The existing spike covers coordinator/worker behavior on a reused connection. Pool integration remains a separate check.

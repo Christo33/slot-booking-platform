@@ -96,3 +96,9 @@ P02-01 is conditionally accepted as a design baseline. P04-01 journeys and respo
 GitHub returned HTTP 403 to both branch protection PUT and ruleset POST with "Resource not accessible by integration". Branch and effective rules APIs confirmed main unprotected and zero rules. PR #6's push and PR Foundation checks succeeded at its current head. PR #4 at 64f7dd0 had zero check runs and zero commit statuses. Keep the PR stack intact until the required CI and enforcement path is available. No authorized-prerequisite merge or scaffolding has occurred.
 
 Local checks passed for design, wireframes, requirements, negative documentation tests, secret screening and Git whitespace. PR #4's exact archived head passed its requirements validator and negative tests locally. Both Citus runs and actual version details are recorded in the spike review. No application tests or performance measurements. Revert this checkpoint to remove the test harness and evidence.
+
+## SESSION-007 • CI bootstrap and adapter verification
+
+PR #4 gained the unchanged reviewed Foundation workflow and scanner from PR #6 at fe713a8. Hosted push and PR Foundation checks passed on that head. PR #5 must be retargeted and checked against main after the first merge. GitHub still reports main unprotected with no effective rules at 9650608. Branch protection PUT returned HTTP 403, Resource not accessible by integration. No merges or application scaffolding. The governance requirement applies to both frontend and backend. Changing that sequencing would require an explicit roadmap change.
+
+Reviewed PR #7 and preserved the prior PostgreSQL/Citus results without repeating the spike. Documented mandatory scope reset, role and transaction regressions. Verified NestJS 12.7.2 and Fastify 5.12.10 in a disposable probe. See compatibility notes for commands and scope. No application performance measurements.

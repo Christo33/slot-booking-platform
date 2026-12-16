@@ -1,3 +1,12 @@
-# Progress
-Status: planning draft for review; application implementation not started. Repository inspection found only README.md on main; branch protection disabled at inspection. No benchmarks, tests, deployment, paid resources or Codex environment verified. The docs/project-foundation branch has been created; publication and PR status must be verified on GitHub.
-Next: review and approve the planning PR; then P00-01 hardware/OS/budget inventory. Pending physical schema, API, role matrix, versions, queue admission rules, provider choices and recovery objectives. Record each task's actual commit, commands, results, blockers and next task here.
+# Progress — foundation v1.1
+Status: documentation review only. PR #1 is the review surface; no application code, runtime tests, deployment or paid resources. Foundation v1.0 was published; v1.1 addresses the static audit. Verify current PR status on GitHub.
+| Task | Status | Evidence / next action |
+|---|---|---|
+| Foundation v1.0 | Completed | PR #1 initial commit |
+| Planning audit | Completed | Static review of 11 documents |
+| Foundation v1.1 | In review | Documentation correction commit; owner review pending |
+| P00-01 | Pending | Software compatibility and decision-gate planning |
+| P00-02–P04 | Pending | Compatibility, requirements, design and UX |
+| P05–P27 | Pending | Implementation and validation after applicable gates |
+| Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
+Record task ID, status (pending/approved/in progress/blocked/in review/done), dependencies, commit/PR, commands, results, skipped checks, risk and next action. No task is done without evidence. Branch protection, CI, exact versions, physical schema, API and provider choices remain unverified or pending.

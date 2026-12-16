@@ -141,3 +141,59 @@ referenced 177,169 gzip-compressed bytes of JavaScript response bodies.
 Measured process RSS was 107,524 kB for API and 142,744 kB for web.
 These smoke measurements are separate from Brotli, production workload and
 device acceptance.
+
+## SESSION-009 • Foundation verification
+
+PR #8 began at 1bc6612. Android launch is pending because this machine has no
+ADB, emulator, sdkmanager, SDK directory, Android SDK environment variables,
+USB device path or /dev/kvm. Android export remains the supported build check.
+Native connectivity, resume, device startup and PSS await a device. Added a
+reproducible native checklist in README.
+
+The status moved to a server component with a standard refresh form. The
+same-origin status route and page share the upstream readiness helper.
+Chromium verified readiness, retry, keyboard navigation, five viewport/text
+configurations and reload/retry with JavaScript disabled. The server waits up
+to the existing 2.5-second upstream deadline when rendering the page.
+
+| Production route measurement | Before, each of 3 runs | After, each of 3 runs |
+|---|---|---|
+| Requested JavaScript including framework and shared chunks | 116,817 bytes | 116,215 bytes |
+| Inline scripts, measured together | 1,530 bytes | 1,558 bytes |
+| Inclusive Brotli equivalent | 118,347 bytes | 117,773 bytes |
+
+Local Linux x86-64, Node 24.24.0, Chromium 156.0.8078.79, Next 16.5.2.
+Used one discarded warmup and three fresh Chromium contexts per production
+build with the same real API and database. The measurement script collects all
+initial requested script bodies and compresses each independently with Node
+Brotli quality 11. It compresses the inline script text separately. This is a
+Brotli-equivalent payload measurement rather than deployed transfer encoding.
+The removed 602-byte status chunk accounted for the external reduction. The
+React hydration chunk and Next router/shared chunk remained at 61,504 and
+42,539 bytes. The inclusive result is 32,227 bytes below the 150,000-byte
+budget. No NFR latency or device acceptance is claimed.
+
+Backend now coalesces concurrent probes and keeps the 750 ms acquisition and
+750 ms query limits. Invalid database configuration errors omit input values.
+Unapproved origins receive no CORS allow header. Logs omit raw request paths.
+Integration tests covered a stalled handshake with eight requests sharing
+one connection, a real PostgreSQL startup outage, disconnect, recovery,
+stalled query timeout, and pool and listener closure.
+
+### Dependency review
+
+Updated TypeScript ESLint 8.65.0 to 8.76.0 and refreshed resolution within
+supported ranges. The ESLint and TypeScript ESLint paths now resolve patched
+minimatch 11.0.13. Frozen install passed. Audit still reports zero high or
+critical, two moderate and one low. No override or exclusion.
+
+| Advisory | Remaining path and exposure | Remediation |
+|---|---|---|
+| GHSA-g3hv-75wg-m249 | Expo 58.1.3 → @expo/fingerprint 0.22.0 → minimatch 10.2.6. Glob-pattern amplification at optimization level 2 or above can consume build resources. No foundation HTTP endpoint passes user input to this tool. | Fix begins at minimatch 11.0.1. Wait for a supported Expo fingerprint dependency range that accepts the fixed major. |
+| GHSA-c859-jr93-m5j4 | Same Expo toolchain path. Escaped patterns may match more or less than intended, affecting tool file selection. | Fix begins at 11.0.8, outside the current fingerprint range. |
+| GHSA-3924-r96c-gp9w | Nx 24.1.1 pins minimatch 11.0.8. Crafted matcher keys can bypass cache weighting in tooling. | Fix begins at 11.0.10. Upgrade when a supported Nx release updates the exact pin. |
+
+Remediation owner is the repository maintainer. Review upstream releases by
+2026-12-23 and on the next toolchain upgrade. Treat untrusted build inputs as a
+separate exposure from application HTTP traffic. Native evidence and
+repository governance still gate P05 acceptance. P06 remains pending.

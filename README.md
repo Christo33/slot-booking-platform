@@ -80,3 +80,34 @@ The build compiles the API, creates a Next production build and exports an
 Android bundle. Use `python3 scripts/check_foundation_web.py` with local Chromium
 and Playwright against a running web server. Native installation and device
 validation are separate.
+
+### Native Android smoke on a machine with an SDK and device
+
+Run the API locally, then verify a connected Android target and set up USB
+forwarding. Use a development build that permits loopback HTTP or provide a
+device-trusted HTTPS API origin.
+
+```sh
+adb devices -l
+adb reverse tcp:4000 tcp:4000
+export EXPO_PUBLIC_API_ORIGIN=http://127.0.0.1:4000
+pnpm --filter @slot/mobile exec expo run:android --device
+adb shell am start -S -W -n com.slotbooking.foundation/.MainActivity
+adb shell dumpsys meminfo com.slotbooking.foundation
+```
+
+Check all three navigation sections and the connectivity message. Stop the
+local API and retry to verify unavailability. To exercise timeout, point a
+development build at a controlled local listener that accepts a connection
+without replying. Restore the healthy endpoint and retry. Background via
+`adb shell input keyevent KEYCODE_HOME`, relaunch without force-stop, then
+verify selection persists and retry reports current connectivity. Capture
+`TotalTime` from three cold launches and process PSS after the UI settles.
+Record the device, Android version, build type and network route. Expo export
+and Metro results are separate evidence.
+
+For the web budget, build and start Next in production, then run
+`python3 scripts/measure_web_brotli.py http://127.0.0.1:3000` with Chromium,
+Playwright, Node and a running API. The script reports three cold browser
+contexts after one warmup and applies a 150,000-byte inclusive Brotli-equivalent
+budget.

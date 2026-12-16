@@ -1,43 +1,24 @@
-"use client";
+import { readServiceStatus } from "./readiness";
 
-import { useEffect, useState } from "react";
-import { fetchReadiness } from "../../../libs/validation/readiness";
-
-export default function Status() {
-  const [message, setMessage] = useState("Checking service connection…");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let current = true;
-    void fetchReadiness("/api/status")
-      .then((result) => {
-        if (!current) return;
-        setMessage(
-          result.status === "unavailable"
-            ? "Service unavailable. The configured database could not be reached."
-            : result.database === "reachable"
-              ? "API connected. Database connection verified."
-              : "API connected. Database is unconfigured.",
-        );
-      })
-      .catch(() => {
-        if (current)
-          setMessage("Service connection could not be verified. Try again.");
-      });
-    return () => {
-      current = false;
-    };
-  }, [attempt]);
+export default async function Status() {
+  let message: string;
+  try {
+    const result = await readServiceStatus();
+    message =
+      result.status === "unavailable"
+        ? "Service unavailable. The configured database could not be reached."
+        : result.database === "reachable"
+          ? "API connected. Database connection verified."
+          : "API connected. Database is unconfigured.";
+  } catch {
+    message = "Service connection could not be verified. Try again.";
+  }
   return (
     <div className="connection">
       <p role="status">{message}</p>
-      <button
-        onClick={() => {
-          setMessage("Checking service connection…");
-          setAttempt(attempt + 1);
-        }}
-      >
-        Check connection
-      </button>
+      <form action="/" method="get">
+        <button type="submit">Check connection</button>
+      </form>
     </div>
   );
 }

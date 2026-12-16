@@ -1,5 +1,7 @@
 import Status from "./status";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <>

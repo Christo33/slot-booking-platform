@@ -19,4 +19,11 @@ with sync_playwright() as playwright:
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.textContent.trim()") == text, text
     print("Chromium readiness, retry, five layouts and keyboard order passed")
+    no_js = browser.new_page(java_script_enabled=False)
+    no_js.goto(origin)
+    no_js.get_by_role("status").get_by_text("API connected.", exact=False).wait_for()
+    with no_js.expect_navigation():
+        no_js.get_by_role("button", name="Check connection").click()
+    no_js.get_by_role("status").get_by_text("API connected.", exact=False).wait_for()
+    print("Server-rendered readiness and retry passed with JavaScript disabled")
     browser.close()

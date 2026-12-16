@@ -60,6 +60,7 @@ try:
         assert json.loads(request(api + "/live")[0]) == {"status": "ok"}
         latencies.append((time.perf_counter() - before) * 1000)
     page = request(web + "/")[0].decode()
+    assert "API connected." in page, "Connectivity status was missing from the server response"
     scripts = set(re.findall(r'<script[^>]+src="([^"]+\.js)"', page))
     assert scripts
     transfer = 0
@@ -84,6 +85,7 @@ try:
         raise AssertionError("Web reported readiness after API shutdown")
     except urllib.error.HTTPError as error:
         assert error.code == 502, error.code
+    assert b"Service connection could not be verified" in request(web + "/")[0]
     print("Production connectivity and API-offline handling passed")
 finally:
     for process in reversed(children):

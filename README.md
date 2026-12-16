@@ -20,3 +20,94 @@ Start with the [business requirements](docs/requirements/brd.md) and [software r
 
 ## Development sessions
 Codex follows AGENTS.md and TASKS.md with explicitly advance-approved 60-minute bounded task batches. Policy approval does not authorize application coding; planning gates and separate approval for major decisions, spending, merge and deployment remain in force.
+
+## Application foundation development
+
+This foundation is under review on an isolated feature branch. The UI exposes
+workspace sections and verifies the real API connection. Booking, schedules,
+authentication and tenant administration are subsequent features.
+
+Use Node **24.24.0** and pnpm **11.25.0**.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm api
+pnpm web
+```
+
+The API is on `http://127.0.0.1:4000` and web on `http://127.0.0.1:3000`.
+`GET /live` confirms the HTTP process is responsive. `GET /ready` performs a real
+query when `DATABASE_URL` is supplied and returns HTTP 503 on failure.
+Without a configured database the response explicitly reports `not_configured`.
+Set `DATABASE_REQUIRED=true` to require a database at startup. Use `API_PORT`,
+`API_HOST`, `API_CORS_ORIGIN` and web server-side `API_ORIGIN` to configure local
+networking. Bind to loopback by default.
+
+For a real local database, set a unique `SLOT_LOCAL_DB_PASSWORD` and start the
+digest-pinned Docker Compose service.
+
+```sh
+docker compose -f infrastructure/local/compose.yaml up -d --wait
+scheme=postgresql
+export DATABASE_URL="$scheme://slot_local:$SLOT_LOCAL_DB_PASSWORD@127.0.0.1:55432/slot_foundation"
+export TEST_DATABASE_URL="$DATABASE_URL"
+pnpm test
+```
+
+Use a URL-safe password for this example. The fixture contains an empty local
+database and the publisher's Citus extension. It introduces no application
+schema. The [distributed compatibility regressions](docs/design/compatibility-spike.md)
+remain required for relevant changes.
+
+For Metro use `pnpm mobile --localhost`. Set `EXPO_PUBLIC_API_ORIGIN` to an API
+origin reachable from the native target before starting Metro or exporting the
+bundle. The public variable is bundled into the app. Android emulators can use
+host forwarding or a reachable host address. Using a LAN address on a physical
+device requires intentionally binding the API to that interface. Never expose
+the local database port remotely.
+
+```sh
+pnpm format
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm exec nx affected -t typecheck --base=origin/test/session-006-compatibility
+pnpm build
+python3 scripts/smoke_foundation.py
+```
+
+The build compiles the API, creates a Next production build and exports an
+Android bundle. Use `python3 scripts/check_foundation_web.py` with local Chromium
+and Playwright against a running web server. Native installation and device
+validation are separate.
+
+### Native Android smoke on a machine with an SDK and device
+
+Run the API locally, then verify a connected Android target and set up USB
+forwarding. Use a development build that permits loopback HTTP or provide a
+device-trusted HTTPS API origin.
+
+```sh
+adb devices -l
+adb reverse tcp:4000 tcp:4000
+export EXPO_PUBLIC_API_ORIGIN=http://127.0.0.1:4000
+pnpm --filter @slot/mobile exec expo run:android --device
+adb shell am start -S -W -n com.slotbooking.foundation/.MainActivity
+adb shell dumpsys meminfo com.slotbooking.foundation
+```
+
+Check all three navigation sections and the connectivity message. Stop the
+local API and retry to verify unavailability. To exercise timeout, point a
+development build at a controlled local listener that accepts a connection
+without replying. Restore the healthy endpoint and retry. Background via
+`adb shell input keyevent KEYCODE_HOME`, relaunch without force-stop, then
+verify selection persists and retry reports current connectivity. Capture
+`TotalTime` from three cold launches and process PSS after the UI settles.
+Record the device, Android version, build type and network route. Expo export
+and Metro results are separate evidence.
+
+For the web budget, build and start Next in production, then run
+`python3 scripts/measure_web_brotli.py http://127.0.0.1:3000` with Chromium,
+Playwright, Node and a running API. The script reports three cold browser
+contexts after one warmup and applies a 150,000-byte inclusive Brotli-equivalent
+budget.

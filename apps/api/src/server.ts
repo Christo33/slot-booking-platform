@@ -1,0 +1,200 @@
+import "reflect-metadata";
+import { randomUUID } from "node:crypto";
+import {
+  Catch,
+  Controller,
+  Get,
+  HttpException,
+  Inject,
+  Module,
+  ServiceUnavailableException,
+  type ArgumentsHost,
+  type DynamicModule,
+  type OnApplicationShutdown,
+} from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import {
+  FastifyAdapter,
+  type NestFastifyApplication,
+} from "@nestjs/platform-fastify";
+import { Pool } from "pg";
+import type { Liveness, Readiness } from "../../../libs/contracts";
+import { apiEndpoint } from "../../../libs/config";
+
+export function configuration(env: NodeJS.ProcessEnv) {
+  const port = Number(env.API_PORT ?? 4000);
+  if (
+    !/^\d+$/.test(env.API_PORT ?? "4000") ||
+    !Number.isInteger(port) ||
+    port < 1 ||
+    port > 65535
+  ) {
+    throw new Error("API_PORT must be an integer from 1 to 65535");
+  }
+  const database = env.DATABASE_URL;
+  if (database !== undefined) {
+    let url: URL;
+    try {
+      url = new URL(database);
+    } catch {
+      throw new Error("DATABASE_URL must be a PostgreSQL URL");
+    }
+    if (
+      !["postgres:", "postgresql:"].includes(url.protocol) ||
+      !url.hostname ||
+      url.pathname.length < 2 ||
+      url.hash
+    ) {
+      throw new Error(
+        "DATABASE_URL must specify a PostgreSQL host and database",
+      );
+    }
+  }
+  if (env.DATABASE_REQUIRED === "true" && !database) {
+    throw new Error("DATABASE_URL is required when DATABASE_REQUIRED=true");
+  }
+  if (
+    env.DATABASE_REQUIRED !== undefined &&
+    !["true", "false"].includes(env.DATABASE_REQUIRED)
+  ) {
+    throw new Error("DATABASE_REQUIRED must be true or false");
+  }
+  const origin = env.API_CORS_ORIGIN
+    ? apiEndpoint(env.API_CORS_ORIGIN)
+    : undefined;
+  const host = env.API_HOST ?? "127.0.0.1";
+  if (!host || /[\s/\\]/.test(host))
+    throw new Error("API_HOST must be a hostname or IP address");
+  return { port, database, origin, host };
+}
+
+const DATABASE = Symbol("DATABASE");
+
+class Database implements OnApplicationShutdown {
+  private readonly pool: Pool | undefined;
+  private pendingProbe: Promise<Readiness> | undefined;
+
+  constructor(url: string | undefined) {
+    this.pool = url
+      ? new Pool({
+          connectionString: url,
+          max: 4,
+          connectionTimeoutMillis: 750,
+          query_timeout: 750,
+          statement_timeout: 750,
+        })
+      : undefined;
+    this.pool?.on("error", () => {
+      console.error(
+        JSON.stringify({
+          level: "error",
+          message: "Idle database connection failed",
+        }),
+      );
+    });
+  }
+
+  async readiness(): Promise<Readiness> {
+    const pool = this.pool;
+    if (!pool) return { status: "ready", database: "not_configured" };
+
+    // Concurrent readiness callers share one connection acquisition and query.
+    // The pool bounds acquisition and query separately and discards failed clients.
+    this.pendingProbe ??= pool
+      .query("SELECT 1")
+      .then((): Readiness => ({ status: "ready", database: "reachable" }))
+      .catch(
+        (): Readiness => ({ status: "unavailable", database: "unreachable" }),
+      )
+      .finally(() => {
+        this.pendingProbe = undefined;
+      });
+    return this.pendingProbe;
+  }
+
+  async onApplicationShutdown() {
+    await this.pool?.end();
+  }
+}
+
+@Controller()
+class HealthController {
+  constructor(@Inject(DATABASE) private readonly database: Database) {}
+
+  @Get("live")
+  live(): Liveness {
+    return { status: "ok" };
+  }
+
+  @Get("ready")
+  async ready(): Promise<Readiness> {
+    const result = await this.database.readiness();
+    if (result.status === "unavailable")
+      throw new ServiceUnavailableException(result);
+    return result;
+  }
+}
+
+@Catch()
+class ErrorFilter {
+  catch(error: unknown, host: ArgumentsHost) {
+    const http = host.switchToHttp();
+    const reply = http.getResponse();
+    const request = http.getRequest();
+    const status = error instanceof HttpException ? error.getStatus() : 500;
+    if (status === 500) request.log.error("Unhandled request failure");
+    const payload =
+      status === 503
+        ? { status: "unavailable", database: "unreachable" }
+        : {
+            statusCode: status,
+            error: status === 404 ? "Not found" : "Request failed",
+          };
+    void reply.status(status).send({ ...payload, requestId: request.id });
+  }
+}
+
+@Module({})
+class FoundationModule {}
+
+export async function createApp(
+  settings: ReturnType<typeof configuration>,
+  logging = true,
+) {
+  const module: DynamicModule = {
+    module: FoundationModule,
+    controllers: [HealthController],
+    providers: [
+      { provide: DATABASE, useFactory: () => new Database(settings.database) },
+    ],
+  };
+  const adapter = new FastifyAdapter({
+    logger: logging && {
+      serializers: {
+        req: (req: { method: string }) => ({ method: req.method }),
+      },
+    },
+    requestIdHeader: false,
+    genReqId: () => randomUUID(),
+  });
+  adapter.getInstance().addHook("onRequest", async (request, reply) => {
+    reply.header("x-request-id", request.id);
+    reply.header("cache-control", "no-store");
+  });
+  const app = await NestFactory.create<NestFastifyApplication>(
+    module,
+    adapter,
+    {
+      logger: false,
+      abortOnError: false,
+    },
+  );
+  app.useGlobalFilters(new ErrorFilter());
+  if (settings.origin)
+    app.enableCors({
+      origin: (origin, done) => done(null, origin === settings.origin),
+      methods: ["GET"],
+    });
+  app.enableShutdownHooks();
+  return app;
+}

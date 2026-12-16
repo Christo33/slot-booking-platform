@@ -1,0 +1,18 @@
+{
+  "name": "@slot/mobile",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "start": "expo start",
+    "build": "expo export --platform android --output-dir dist"
+  },
+  "dependencies": {
+    "expo": "58.1.3",
+    "react": "19.3.0",
+    "react-native": "0.88.2"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14"
+  },
+  "main": "index.ts"
+}

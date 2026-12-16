@@ -1,0 +1,4 @@
+{
+  "name": "mobile",
+  "implicitDependencies": ["contracts", "validation", "config", "design-tokens"]
+}

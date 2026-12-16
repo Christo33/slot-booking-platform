@@ -1,0 +1,18 @@
+{
+  "name": "@slot/web",
+  "private": true,
+  "scripts": {
+    "typecheck": "next typegen && tsc --noEmit",
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.14"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "slot-booking-platform",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24.24.0 <25"
+  },
+  "scripts": {
+    "typecheck": "nx run-many -t typecheck",
+    "lint": "eslint apps libs tests",
+    "format": "prettier --check apps libs tests",
+    "test": "tsx --tsconfig apps/api/tsconfig.json --test tests/*.test.ts",
+    "build": "nx run-many -t build",
+    "api": "pnpm --filter @slot/api dev",
+    "web": "pnpm --filter @slot/web dev",
+    "mobile": "pnpm --filter @slot/mobile start"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.0",
+    "eslint": "10.17.0",
+    "nx": "24.1.1",
+    "prettier": "3.8.1",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

@@ -33,3 +33,41 @@ jobs:
             BASE=$(git hash-object -t tree /dev/null)
           fi
           git diff --check "$BASE" HEAD
+
+  application:
+    name: Application checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      NX_DAEMON: 'false'
+      NEXT_TELEMETRY_DISABLED: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install, audit and validate
+        run: |
+          npm install --global --ignore-scripts pnpm@11.25.0
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit --audit-level=high
+          pnpm format
+          pnpm lint
+          pnpm typecheck
+      - name: Exercise local PostgreSQL, tests and application artifacts
+        run: |
+          export SLOT_LOCAL_DB_PASSWORD="$(openssl rand -hex 20)"
+          echo "::add-mask::$SLOT_LOCAL_DB_PASSWORD"
+          scheme=postgresql
+          export DATABASE_URL="$scheme://slot_local:$SLOT_LOCAL_DB_PASSWORD@127.0.0.1:55432/slot_foundation"
+          export TEST_DATABASE_URL="$DATABASE_URL"
+          trap 'docker compose -p slot-foundation-ci -f infrastructure/local/compose.yaml down --volumes' EXIT
+          docker compose -p slot-foundation-ci -f infrastructure/local/compose.yaml up -d --wait
+          pnpm test
+          pnpm build
+          python3 scripts/smoke_foundation.py

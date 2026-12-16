@@ -1,0 +1,102 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+}
+header,
+main {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: 1.25rem;
+}
+header,
+nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid #687e81;
+}
+nav a,
+button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+a {
+  color: #006457;
+}
+button {
+  background: #006457;
+  color: white;
+  border: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #5530b5;
+  outline-offset: 4px;
+}
+.skip {
+  position: absolute;
+  inset-inline-start: 1rem;
+  transform: translateY(-150%);
+  background: white;
+  padding: 0.75rem;
+}
+.skip:focus {
+  transform: none;
+}
+h1 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+.connection,
+section {
+  background: white;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+}
+.connection {
+  border-inline-start: 4px solid #006457;
+  margin-block: 1.5rem;
+}
+.connection p {
+  margin-top: 0;
+}
+.sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+section h2 {
+  margin-top: 0;
+}
+@media (max-width: 46rem) {
+  .sections {
+    grid-template-columns: 1fr;
+  }
+}
+header > *,
+nav > *,
+section,
+button {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+body {
+  overflow-wrap: anywhere;
+}
+.skip {
+  max-width: calc(100% - 2rem);
+}

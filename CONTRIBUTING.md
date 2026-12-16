@@ -25,3 +25,12 @@ The Foundation workflow runs on push, pull request and manual dispatch with read
 The design reviewer can use python3 scripts/check_design.py with PyYAML, optionally --schema followed by the local OAI 3.0.3 JSON schema with jsonschema installed. python3 scripts/check_wireframes.py requires Playwright and Chromium. These optional tools are available on the review machine and are not project dependencies or CI pass claims.
 
 Before scaffolding, the owner must approve repository settings, enable protected main with pull-request review, require the observed Foundation checks job and prevent force pushes and unauthorized bypass. Verify effective rules through GitHub and exercise rejection on a disposable PR without changing main. Never rely on a workflow file alone. Update required checks as application projects appear following the [testing cadence](docs/testing/performance-protocol.md). No claim of protection until verified.
+
+### Owner-approved P05-01 sequencing exception
+
+SESSION-008 authorizes isolated P05-01 application development on
+`feat/p05-01-application-foundation` from the reviewed prerequisite PR stack.
+This exception permits coding and feature-branch verification before the stack
+merges and before main protection is enforced. Main integration and deployment
+still require governance acceptance, including protected main and passing required
+checks. Compatibility, security, correctness and testing gates still apply.

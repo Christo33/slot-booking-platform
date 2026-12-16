@@ -1,21 +1,60 @@
-# Business rules decision backlog
-Confirmed: single/multi tenant, fixed/variable duration, configurable capacity, timed/queue booking, instant confirmation, single/multiple resources, registered/guest, direct/hold, cancel/reschedule, controlled AI. No payments or medical records. All choices below remain open unless explicitly approved; proposed defaults are not binding.
-| ID | Decision | Required acceptance case |
-|---|---|---|
-| BR01 | Minimum notice and maximum booking horizon (30 days proposed) | Boundary times accepted/rejected consistently |
-| BR02 | Time alignment (5 min proposed), timezone/DST | Ambiguous/nonexistent local times handled explicitly |
-| BR03 | Hold TTL (5 min proposed), queue holds | Expired hold cannot confirm; release once |
-| BR04 | Cancellation deadline and actors | Unauthorized/late request denied |
-| BR05 | Reschedule restrictions and attempts | Failure preserves original reservation |
-| BR06 | No-show grace period and completion actor | Valid state transitions only |
-| BR07 | Provider leave, resource downtime and reassignment | Existing bookings protected or explicitly resolved |
-| BR08 | Recurring schedules, holidays, exceptions | Precedence and overlap tests |
-| BR09 | Customer simultaneous appointments | Explicit overlap policy |
-| BR10 | Queue FIFO/priority, admission and timed capacity sharing | No over-allocation under mixed workload |
-| BR11 | Guest verification, linking and abuse limits | Verified identity; no phone-only linking |
-| BR12 | Tenant suspension/reactivation/deletion | Access and retention policy enforced |
-| BR13 | Capacity reduction and schedule changes | No reduction below committed usage without approved resolution |
-| BR14 | Notification preferences, mandatory notices and reminders | Cancelled/rescheduled reminder suppressed |
-| BR15 | AI confirmation scope and expiry | Exact authorized mutation only |
-| BR16 | Retention, export, deletion and audit access | Approved privacy lifecycle |
-P01 resolves affected rules with owner approval; record decision, rationale, effective date and requirement/test mapping. Do not invent defaults in code. Independent planning may continue while unrelated decisions are open.
+# Business rule baseline V1.0 — Batch 6A owner approval (2026-12-16)
+
+All 17 rules are approved for requirements planning. This baseline supersedes the [historical recommendations and selection notes](https://github.com/Christo33/slot-booking-platform/blob/29d6609cfd4b3e4676d36e5dca190b26faaca3b7/docs/requirements/business-rules.md). Implementation, spending, security design, legal applicability and technology adoption require separate review.
+
+| ID | Approved detailed baseline |
+|---|---|
+| BR01 | Rolling elapsed 30-day horizon, configurable 1–90 days; minimum notice default zero, range 0–10080 minutes; start at or after notice boundary and entire interval within horizon. Revalidate at search and commit, including hold conversion; disclose eligibility may change. |
+| BR02 | Five-minute alignment and duration multiples; fixed service length or service-defined allowed variable lengths, initial supported duration 5 minutes–24 hours. UTC instants, IANA location zone, reject nonexistent DST times, explicit offset for repeated times, no silent rounding, half-open intervals. |
+| BR03 | Timed holds only, default five minutes, configurable 2–10 minutes; one active hold per verified actor per tenant, no renewal, five requests/minute/actor plus layered abuse controls. Authoritative acquisition time; reject conversion at or after expiry, release once, convert without double counting. Configuration changes do not silently shorten existing holds or invalidate confirmed bookings. |
+| BR04 | Cancellation default cutoff 60 minutes, range 0–10080 minutes; equality permitted, late cancellation only authorized staff with audited reason. No charges. Customer cancellation stops after check-in; staff may resolve before service; ordinary cancellation prohibited after service starts. |
+| BR05 | Atomic reschedule, default three successful moves, range 0–10, same cutoff as cancellation; failed or replayed move does not increment count, failure preserves original, preserve booking ID/version history. No service substitution initially; eligible provider replacement requires customer approval. Ordinary rescheduling stops after check-in. |
+| BR06 | No-show grace default ten minutes, range 0–60; flag at or after deadline, authorized assigned staff confirms absence or completion. Checked-in and in-service lifecycle states included; interrupted service requires audited resolution. Correction audited, no automatic capacity restoration; release only when safe. |
+| BR07 | Assigned provider or authorized tenant administrator can declare emergency downtime; block new demand, preserve and flag confirmed bookings, deny affected hold conversion and authorize release, stop affected queue calls/starts and resolve tokens. No automatic reassignment; customer consent required. Reopen only with authorization and reconciliation. |
+| BR08 | Emergency downtime overrides dated exceptions, which override weekly recurrence. Reject equal-priority conflicts. Expand recurrence within configured horizon; timezone edits preserve committed instants. Revalidate schedule version at commit. Planned conflicting edits rejected until resolution. |
+| BR09 | Reject same-tenant verified customer overlap across active timed holds and confirmed/active appointments; adjacent intervals allowed. Authorized staff exception with reason/audit; never bypass physical capacity or tenant isolation. No cross-tenant identity lookup. Recheck overlap before queue service. |
+| BR10 | FIFO within session, no priority or automatic borrowing initially; explicit capacity partitions or service windows, no queue holds. One active queue token per verified customer per tenant. Unique increasing token per session, no reuse. Admission bounded by remaining eligible windows, duration and all required resources, not universal queue length. Planning buffer default five minutes, range 0–30; missed-call grace default five minutes, range 1–15. Withdrawal before service, no automatic requeue. Confirm admission, not guaranteed start or eventual service. |
+| BR11 | Email/mobile six-digit single-use OTP, five-minute validity, maximum five failed attempts/challenge, 60-second resend cooldown, three requests per rolling five minutes/destination; resend invalidates previous challenge. Layered destination/IP/actor/tenant/system abuse controls, no guessing-limit bypass via resend. Guest session absolute 30 minutes, fresh verification for renewal. Linking requires authenticated account and fresh proof, no contact-only merge or guest admin access. |
+| BR12 | Explicit authorized suspension; no automatic reactivation/deletion. Deny new bookings/holds/tokens, ordinary moves, resource creation/expansion and AI mutations. Restricted authorized own-history access, cancellation/completion for resolution, system expiry/reconciliation, eligible required notices; export/deletion separately authorized. Security lockdown may restrict further. Reactivation separately authorized after reconciliation; deletion subject to BR16. |
+| BR13 | Positive integer demand, configured capacity minimum zero (no new allocation), explicit aligned effective timestamp. Reject reduction below commitments including holds and applicable queue entitlements; atomically revalidate multi-resource edits and partition quotas. Emergency closure separate under BR07; no overbooking override. Maximum supported complexity remains design/benchmark gate. |
+| BR14 | Async event-based required service/security notices and optional reminders. Support in-app, mobile/web push and email; SMS/WhatsApp optional. Reminders 24h and 1h before; queue alert three positions remaining. Five total attempts, retry delays 30s/2m/10m/30m with up to ±20% jitter; stop permanent failures. Suppress obsolete reminders by appointment start or earlier, queue alerts on relevant state change. Ordinary non-time-sensitive automated retry lifetime maximum 24h; shorter relevance deadlines for time-sensitive notices. SMS fallback disabled unless explicitly enabled. Consent/channel eligibility enforced, delivery logs 30 days subject to BR16. Distinguish queued, attempted, provider-accepted, verifiably delivered, failed and suppressed; no exactly-once external guarantee. |
+| BR15 | Authorized reads without extra confirmation. Explicit single-use action-bound approval for create timed booking, acquire/release hold, cancel, reschedule, join/withdraw queue. Two-minute validity, reject at or after expiry, fresh approval for renewal/material change. Five tool calls and five steps per interaction; initial context 4096 and output 512 tokens, model accounting/feasibility gate; 30-second interaction deadline excluding user confirmation wait; ten requests/minute/user plus mandatory configurable tenant spending ceiling. Account for repeated calls, schemas/results, billable reasoning and retries. Original operation identity only for mutation retry. No direct DB or admin tools initially; independent kill switch. |
+| BR16 | Purpose-specific minimization, authorized export/correction/deletion, controlled anonymization and restore safeguards. Retention targets below are conditional on legal/privacy review. Acknowledge verified privacy requests within 72h, complete eligible requests within 30 days subject to applicable deadlines, verification and lawful exceptions. |
+| BR17 | 24h from first accepted request, no extension; tenant/actor/operation/key scope and payload binding. Authorized same-intent replay returns original outcome; changed intent rejected. Concurrent identical requests at most one effect; transient precommit failure safe retry same identity; retain definitive business rejection within window. At or after 24h reject new execution, allow authorized reconciliation; unknown outcome reconciled before new intent. Durable identity or verifiable expiry must survive cleanup/restore; storage mechanism and privacy-reviewed evidence lifetime remain gates. |
+
+### Lifecycle, conflict resolution and universal guards
+
+- Timed lifecycle: no booking to held or confirmed; held to confirmed before expiry, expired or cancelled; confirmed to cancelled, checked in or staff-confirmed no-show; checked in to in service or authorized pre-service resolution; in service to completed or audited interruption resolution. Reschedule updates confirmed version atomically. Terminal corrections preserve audit and never restore capacity unsafely.
+- Queue lifecycle: waiting to called/cancelled/expired; called to in service only with secured capacity, missed/cancelled/expired as eligible; in service to completed or explicit resolution. Closure expires unserved tokens; active service explicitly resolved. Admission entitlement and active allocation conversion atomic, counted once. Reject/defer unsafe admission/start; account for fragmented windows, active services, resource combinations and overruns; never silently displace timed commitments.
+- Hold validity does not override downtime, current notice/horizon or capacity. Cancellation/move/expiry races allow one valid version transition. Attendance flags do not release capacity. Emergency admission closure is distinct from reducing committed capacity. Enforce partition quotas and physical limits together.
+- Fresh authorization required for reconciliation after guest expiry. Suspended tenants retain narrowly scoped resolution notices/cleanup. Reauthorize AI actions at commit; valid AI approval cannot override expired hold. Revalidate notification version/relevance before dispatch/retry. Privacy deletion must preserve safe duplicate prevention; apply deletion safeguards before restored access.
+- Guard hierarchy: identity/tenant isolation, authorization/tenant state, resource safety, business eligibility, intent/state validity, atomic business effect, asynchronous processing. This is not database lock order. Authorized replay recovers original outcome without re-executing current business rules. Commit booking, allocations, outcome and outbox atomically. No override bypasses isolation, physical capacity or integrity.
+
+### Retention targets (BR16; legal applicability remains open)
+
+| Category | Target |
+|---|---|
+| OTP secret material | Remove promptly after consumption/expiry |
+| Guest session | 30-minute validity |
+| Full idempotency response | 24 hours subject to BR17 |
+| Application and notification delivery logs | 30 days |
+| Distributed traces | 7 days |
+| Detailed metrics | 30 days |
+| Aggregated metrics | 12 months |
+| Security audit | 12 months |
+| Booking history | 24 months after terminal outcome |
+| Inactive customer PII | Review after 12 months |
+| Raw AI conversation | No persistent storage by default |
+| AI tool audit metadata | 90 days |
+| Database backups | Rolling 30 days |
+| Durable duplicate-prevention evidence | Separate privacy-reviewed policy |
+
+Apply safeguards to downstream copies, caches, search projections, notification and AI data, backups and legal holds. No compliance claim.
+
+### Configuration governance
+
+Authorized tenant administrator: horizon/notice, cancellation/move limits, hold duration within platform bounds, capacity partitions. Assigned provider or administrator: schedules and emergency downtime. Platform security administrator: OTP security bounds. Platform administrator: AI security/budget ceilings and tenant suspension/reactivation. Authorized data-governance administrator: retention. Permanent deletion separately authorized. Exact RBAC/ABAC matrix remains P02/P03 gate. Record actor, reason, old/new value, effective time and policy version. Existing booking cancellation, reschedule and no-show terms retain accepted confirmation policy version; new bookings use latest effective policy. Current security, authorization and resource safety always apply.
+
+### Verification
+
+The [acceptance matrix](traceability.md) consolidates the scenario extensions. Apply the [quality targets](nfr.md) alongside these rules. Lock order, isolation, expired-key mechanism, maximum capacity and complexity, event-specific delivery deadlines, security and model feasibility require design evidence. No tests or benchmarks have run.

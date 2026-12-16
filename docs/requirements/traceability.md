@@ -1,27 +1,28 @@
-# Requirements traceability baseline
-This is a planned RTM, not evidence of implementation. All tests below are pending. Link actual test IDs, commands, commit and results as tasks complete.
-| Requirement | Design/task | Acceptance evidence |
-|---|---|---|
-| FR01 identity/guest | P06, BR11 | OIDC, guest verification, session negative tests |
-| FR02 tenancy | P07, BR12 | Cross-tenant API/DB denial and pooled context tests |
-| FR03 catalog/schedule | P08, BR07/08/13 | Authorized CRUD and concurrent schedule change |
-| FR04 duration/capacity | P09, BR01/02/13 | Boundary, DST, sparse initialization and capacity invariants |
-| FR05 timed/queue | P10/P13, BR10 | Instant confirmation, unique tokens, mixed admission |
-| FR06 multi-resource | P10/P12 | All-or-nothing allocation and rollback |
-| FR07 direct/hold | P10/P12, BR03 | Confirm/expire/cancel races |
-| FR08 lifecycle | P11, BR04/05/06/09 | History, ownership and atomic reschedule |
-| FR09 RBAC/ABAC | P07/P03 | Permission matrix and negative cases |
-| FR10 AI | P19, BR15 | Scoped tools, confirmation, injection and cost eval |
-| FR11 notifications | P14/P15, BR14 | Real delivery, retry, dedup and invalidation |
-| NFR01 correctness | P09–P13/P21 | Zero overbooking, duplicate commit and ledger drift in tests |
-| NFR02 latency/throughput | P05 onward/P21 | Defined workload, p95/p99, success/error rates |
-| NFR03 scale/availability | P17/P18/P20/P21/P23 | Skew, failover, SLI/error budget and recovery evidence |
-| NFR04 security/privacy | P02 onward/P23, BR16 | Threat tests, least privilege, retention and secret checks |
-| NFR05 UX/accessibility | P04 onward/P22 | WCAG target, device/network and bundle evidence |
-| NFR06 cost | P00 onward/P24 | Resource and cost per successful operation |
-| NFR07 maintainability | All phases | Review, docs, contracts, regression and reproducibility |
-| NFR08 recovery | P05 onward/P23 | Actual restore, reconciliation and RTO/RPO |
-| NFR09 database standards and quality | P01-02/P03-01A–F/P05 onward | Reviewed applicability matrix, normalization, dictionary, constraints, quality checks, migration/recovery and performance evidence |
-Define measurable thresholds and exact test IDs before affected execution; do not mark passed until verified. Target values remain in PROJECT_SPECIFICATION.md.
+# Requirements traceability matrix • P01-01
 
-[P00-01 and P00-02 planning evidence](../planning/compatibility.md) supports NFR06 through staged service activation and explicit cost approval. No operating cost measurement yet. API security validation remains blocked on the Fastify pin.
+[BRD outcomes](brd.md) → [SRS definitions](srs.md) → [owner decisions](business-rules.md) → proposed tests below. All tests are **unrun**. F denotes confirmed [functional scope](../../PROJECT_SPECIFICATION.md) under V1.0. Q denotes owner-approved [Batch 6B targets](nfr.md), including explicitly conditional objectives. Rules apply across related scenarios, including enforcement through AI and suspended-tenant paths.
+
+| ID | Source | Phase | Rules | Acceptance criterion | Proposed automated scenario | Required evidence |
+|---|---|---|---|---|---|---|
+| FR01 | F | P06 | BR11 | Only verified principals access or link owned records | AT01 race OTP use, resend, exhaust limits, swap account and expire guest/OIDC sessions | Redacted session and denial traces |
+| FR02 | F | P07 | BR12 | Both tenant modes isolate all operations | AT02 switch tenants on pooled connections and race suspension with writes, stale jobs and reactivation | API and database denial report |
+| FR03 | F | P08 | BR07 BR08 BR13 | Assigned provider edits valid schedules without displacing commitments | AT03 race leave, holiday override and reduction with reservation | Schedule versions and conflict log |
+| FR04 | F | P09 | BR01 BR02 BR08 BR13 | Every offered interval fits duration, schedule and capacity | AT04 vary fixed/variable lengths at notice, horizon, DST gap/fold and adjacent boundaries | Expected versus returned intervals |
+| FR05 | F | P10/P13 | BR10 BR06 BR07 BR09 BR13 | Immediate timed confirmation or unique token consistent with admission policy | AT05 race joins with timed demand, calls, missed calls, fragmented windows, overruns and closure | Token order, outcomes and usage timeline |
+| FR06 | F | P10/P12 | BR05 BR13 | All required units commit together | AT06 conflict on final resource and reverse request order | Before/after allocations and rollback traces |
+| FR07 | F | P10/P12/P13 | BR01 BR03 BR07 BR10 | Direct and held paths consume once and expired holds cannot confirm | AT07 race confirm, cancel and delayed expiry before, at and after deadline and reject queue holds | Transition history and reconciled counts |
+| FR08 | F | P11 | BR04 BR05 BR06 BR09 | Authorized history reflects only valid transitions and failed moves preserve original | AT08 race moves with cancellation, overlap, cutoff and no-show boundaries | Version history and capacity deltas |
+| FR09 | F | P03/P07 | BR04 BR09 BR12 BR16 | Only permitted role and resource combinations succeed | AT09 vary role, assignment, ownership and tenant header, audit policy edits and exceptions | Permission matrix with positive and negative results |
+| FR10 | F | P19 | BR12 BR15 BR17 | Only exact confirmed actions execute within scope and budget | AT10 inject instructions, alter time, expire and replay confirmation, exhaust budget and interrupt AI | Redacted tool audit and token use |
+| FR11 | F | P14/P15 | BR04 BR05 BR12 BR14 | Eligible current notices reach real channels and obsolete reminders are suppressed | AT11 replay events across consent changes, invalid destinations, outage, uncertain delivery, retries, cancellation and move | Provider receipts, device evidence and deduplication log |
+| NFR01 | Q | P09–P13/P21 | BR03 BR04 BR05 BR06 BR09 BR10 BR13 BR17 | Zero overbooking, duplicates, partial effects and drift | AT12 run NFR01 counts, retry lost responses at BR17 boundaries, change payload, race sparse initialization and mixed demand | Invariant report, outbox and ledger reconciliation |
+| NFR02 | Q | P05/P21 | — | Meet NFR02 latency and rate targets under approved mix | AT13 measure each latency class, eligible booking throughput and replay hot and distributed traffic at controlled rates | Raw percentiles, rates and error breakdown |
+| NFR03 | Q | P17/P18/P20/P21/P23 | — | Meet scale and availability targets over approved window | AT14 measure rolling actors and error budget, load skewed tenants and interrupt a dependency | Dataset, SLI numerator and denominator, outage timeline |
+| NFR04 | Q | P02 onward/P23 | BR11 BR12 BR16 | No unauthorized access, leaked secrets or prohibited retained data | AT15 scan credentials and sensitive logs, test export, deletion, restoration, redaction and access denial | Threat review, scan and lifecycle report |
+| NFR05 | Q | P04/P22 | — | Meet approved accessibility, bundle and device criteria | AT16 measure startup, frames, PSS, download, crashes and web vitals, scan localized booking flows, measure compressed route and reconnect on Android | Bundle and device traces plus manual assistive review |
+| NFR06 | Q | P00/P24 | BR14 BR15 | Compare successful operation cost against approved ceiling | AT17 exercise alerts and ceiling, vary notifications, retries and AI usage at equal successful volume | Usage, assumptions and cost breakdown |
+| NFR07 | Q | All | — | Rebuild reproducibly with compatible contracts and reviewed trace links | AT18 verify CI, coverage and flake gates, repeat clean build and detect breaking contract fixture | Build logs, contract diff and review |
+| NFR08 | Q | P05/P23 | BR17 BR16 | Restore within approved recovery objectives without duplicate effects | AT19 time NFR08 failure classes, retry deadlines and propagation, interrupt relay, restore backup and replay outstanding events | Recovery timestamps, loss and reconciliation report |
+| NFR09 | Q | P01-02/P03/P05 onward | BR16 | Meet approved quality rules and document exceptions | AT20 run approved integrity checks after migration replay | Reviewed standards matrix and quality report |
+
+Attach commit, environment, actual commands, outcomes, failures and sanitized evidence to each scenario when executed. Automated checks alone cannot establish accessibility, legal compliance or user acceptance. Preserve [P00 adoption blockers](../planning/compatibility.md) and follow the [measurement protocol](../testing/performance-protocol.md).

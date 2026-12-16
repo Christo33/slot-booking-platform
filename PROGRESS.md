@@ -1,5 +1,5 @@
 # Progress — foundation v1.2.1
-Status: P00 planning review. Foundation PR #1 merged at b904a9f. No implementation or runtime acceptance.
+Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | Task | Status | Evidence / next action |
 |---|---|---|
 | Foundation v1.0 | Completed | PR #1 initial commit |
@@ -8,9 +8,11 @@ Status: P00 planning review. Foundation PR #1 merged at b904a9f. No implementati
 | Foundation v1.2 | Merged | PR #1 database standards and governance |
 | Foundation v1.2.1 | Merged | PR #1 R01–R08 cleanup |
 | 60-minute bounded autonomy policy | Approved | Documentation policy only |
-| P00-01 | In review | Decision process and capability checklist |
-| P00-02 | In review | [Core evidence, adoption blockers and schedule](docs/planning/compatibility.md) |
-| P01–P04 | Pending | Requirements, design and UX |
+| P00-01 | Merged in PR #3 | Decision process and capability checklist |
+| P00-02 | Merged in PR #3 | [Core evidence, adoption blockers and schedule](docs/planning/compatibility.md) |
+| P01-01 | Documentation complete | [Approved rules](docs/requirements/business-rules.md) and [quality targets](docs/requirements/nfr.md) linked to [acceptance scenarios](docs/requirements/traceability.md) |
+| P01-02 | Conditionally accepted for planning | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
+| P02 through P04 | Pending | Design and UX |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
 Record task ID, status (pending/approved/in progress/blocked/in review/done), dependencies, commit/PR, commands, results, skipped checks, risk and next action. No task is done without evidence. Branch protection, CI, approved pins, physical schema, API and provider choices remain unverified or pending.
@@ -25,3 +27,40 @@ User approved P00-01 → P00-02 only. First recorded check 07:43:12, planning ch
 - python /tmp/s1verify.py (temporary checker, exit 0) asserted 19 exact npm versions/licenses, Expo archive integrity and bundled versions, Nx TypeScript range, RN compiler and Nest Fastify pins. Reproduce from the matrix via curl -fsSL against each version endpoint and compare the listed fields. Reviewed tagged sources and advisory ranges. HTTP 403 on three documentation sites (curl exit 22). Missing PATH commands (127) include tsc, nx, podman, psql, adb and xcodebuild.
 - git diff --check and local Markdown target checks passed (0). No install, executable spike, app tests, benchmarks, screenshots, hardware assessment or paid provisioning. No runtime or cost claims.
 - Block adoption of affected Fastify, refresh Node and verify vendor support before bootstrap. Owner review pending. Roll back by closing the draft or reverting the documentation commit. Stop here. Recommend P01-01 after review and separate approval.
+
+## SESSION-002 — Historical checkpoint before owner approval
+
+2026-12-16 UTC, first recorded check 08:06:36, review checkpoint 08:10:03. User authorized requirements documentation, verification, commit, feature push and draft PR on docs/session-002-requirements only. Clean start. git fetch origin main and gh pr view 3 --json state,mergeCommit succeeded (0). PR #3 merged at expected 96506083ef295bbfbd247cffd25762487dd4c6c9. P00 adoption, licensing and security restrictions remain.
+
+Changed README.md, PROGRESS.md, docs/planning/risk-register.md and docs/requirements/{brd,srs,business-rules,traceability}.md. Acceptance review covers 11 functional and 9 non-functional requirements. The outstanding decisions at that checkpoint were superseded by Batches 6A and 6B.
+
+python /tmp/session002.py (temporary documentation checker) and git diff --cached --check passed (0). Compared unique SRS and matrix IDs with the baseline, checked all 17 decisions mapped, 20 unique proposed test IDs, table widths and 55 local links. No application tests, simulations, performance measurements, UI evidence or paid provisioning. Roll back by closing the draft or reverting the documentation commit.
+
+## SESSION-003 • Requirements and standards review
+
+2026-12-16 UTC, first check 10:05:08. Owner authorized Batches 6B–6D then P01-02, documentation, validation, commits and updates to docs/session-002-requirements and draft PR #4. Clean branch fast-forwarded to verified 29d6609. No merge to main.
+
+P01-01 documentation passed at 10:08 UTC. Updated README, project specification, architecture policy references, testing strategy, progress, design gates, risk register, BRD, SRS, business rules, NFRs, traceability and performance protocol. Added scripts/check_requirements.py. The approved rules through configuration governance match 29d6609 exactly. Superseded recommendations remain in Git history.
+
+- python3 scripts/check_requirements.py passed (0) after correcting a case-sensitive checker literal. 14 documents, 75 local links, 11 FR, 9 NFR, 17 BR, 20 AT and 10 workload profiles. python3 /tmp/review003.py (temporary staged diff and baseline comparison) and git diff --cached --check passed (0).
+- No application, benchmark, UI, compliance or production evidence. No paid resources. SESSION-004 restores network parameters, manual accessibility checks and testing cadence. Detailed security checks remain subject to review. Preserve adoption, legal, security, topology and spending gates. Revert the documentation checkpoint to roll back.
+
+P01-02 followed documentation checkpoint 9a9125b. At 10:12 UTC the applicability review covered 12 references and five measurable quality rules. Updated the standards matrix, database conventions, normalization, data governance, validator and this record. Source editions and owner review block completion. ISO, RFC Editor, Datatracker and IANA requests via curl -fsSL returned HTTP 403 even on retry. IETF Tools metadata for RFC 3339, 9562 and 3629 and upstream tz tag 2026f were accessible (0). No normative text or ISO edition verified.
+
+python3 scripts/check_requirements.py passed (0) across 19 documents and 88 local links. python3 /tmp/check003_negative.py passed (0) with a clean control and eight rejected mutations in temporary copies. git diff --cached --check and git diff --check origin/main passed (0). No schema or runtime changes. Revert this documentation commit for rollback. Next, verify ISO parts and editions and obtain owner review before P02.
+
+## SESSION-004 • Requirements and standards closure
+
+2026-12-16 UTC, first check 12:35:14. Owner authorized documentation and validation updates on docs/session-002-requirements and draft PR #4. Clean local, fetched and PR heads matched 272d7a8. Reviewed P01-02 applicability and DQ01–DQ05 against NFR09. No threshold changes.
+
+Updated the performance protocol with the approved Batch 6B network, manual accessibility and frequency details. The standards matrix records eight families, 14 base publications and seven changes. Direct ISO, IEC and national catalogue requests and ISO feed retrieval via curl returned HTTP 403 including retries. python3 /tmp/s004/compare.py (temporary snapshot comparison) passed (0) for 21 records across two ISO Open Data extracts and the matrix URLs. Publisher verification was outstanding at this checkpoint. No purchase or conformity claim.
+
+python3 scripts/check_requirements.py and git diff --check passed (0). No application tests, performance measurements, UI evidence, infrastructure or spending. Revert the session documentation commits in reverse order for rollback.
+
+Validation checkpoint 12:40 UTC. Extended scripts/check_requirements.py and retained scripts/test_check_requirements.py. Run python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py from the repository. Both passed (0) across 19 documents, 88 local links, all 20 requirement and scenario mappings, 17 business rules, 10 workload profiles, 12 references, five quality rules, five network profiles and seven triggers. The control passed and 18 mutations failed as intended in isolated temporary copies. git diff --check 272d7a8 and git diff --exit-code 272d7a8 -- docs/requirements passed (0). Documentation checks cannot verify publisher status. That checkpoint preceded conditional acceptance in SESSION-005.
+
+## SESSION-005 • Planning acceptance
+
+2026-12-16 13:08:58 UTC. Owner authorized P01-02 through P05 in dependency order with gated implementation. Clean requirements branch f269d54 matched draft PR #4. Owner conditionally accepted P01-02 based on the 21 catalogue records and reviewed quality rules. Updated this record, database standards and applicability matrix. Direct publisher confirmation moves to the relevant design reviews. No normative, legal, security, licensing, adoption or spending approval follows.
+
+python3 scripts/check_requirements.py, python3 scripts/test_check_requirements.py and git diff --check origin/main passed (0). No runtime, UI or performance tests apply to this checkpoint. No expenditure. Revert the planning commit to restore the previous gate. Keep subsequent design work separate from PR #4.

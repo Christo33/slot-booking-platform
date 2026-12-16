@@ -13,7 +13,8 @@ Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | P01-01 | Documentation complete | [Approved rules](docs/requirements/business-rules.md) and [quality targets](docs/requirements/nfr.md) linked to [acceptance scenarios](docs/requirements/traceability.md) |
 | P01-02 | Conditionally accepted for planning | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
 | P02-01 | Design documented | [HLD, LLD, decisions and threat review](docs/design/system.md). Approval and implementation evidence pending. |
-| P03 through P04 | Pending | Database, API and UX |
+| P03-01 and P03-02 | Review pending | [Schema design](docs/design/data.md), [transactions](docs/design/transactions.md) and [API](docs/design/api.md). P03-01F has no owner sign-off. |
+| P04 | Pending | Product review |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
 Record task ID, status (pending/approved/in progress/blocked/in review/done), dependencies, commit/PR, commands, results, skipped checks, risk and next action. No task is done without evidence. Branch protection, CI, approved pins, physical schema, API and provider choices remain unverified or pending.
@@ -69,3 +70,9 @@ python3 scripts/check_requirements.py, python3 scripts/test_check_requirements.p
 ### P02-01 • Design checkpoint
 
 13:10 UTC. Separate docs/session-005-design branch from PR #4 at 64f7dd0. Added docs/design/system.md, linked ARCHITECTURE.md, expanded scripts/check_requirements.py and updated progress. python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py passed (0), including the clean control and 18 mutations. No runtime evidence, paid resources or UI changes. Owner decisions remain pending. Revert this checkpoint for rollback.
+
+### P03 review checkpoint
+
+13:16 UTC. Added docs/design/{data.md,transactions.md,physical.dot,api.md,openapi.yaml}, scripts/check_design.py and updated the negative-test fixture, traceability, standards matrix and progress. python3 scripts/check_design.py --schema /tmp/openapi005.json passed (0) against the [OAI 3.0.3 schema](https://github.com/OAI/OpenAPI-Specification/blob/3.0.3/schemas/v3.0/schema.json) using existing PyYAML and jsonschema. 33 relations, 35 explicit FKs and 26 operations. Graphviz dot -Tsvg rendered the ERD. python3 scripts/check_requirements.py passed. python3 scripts/test_check_requirements.py initially failed on missing YAML in its temporary fixture and passed after including YAML and DOT. No SQL or product tests, measurements or paid resources.
+
+P03-01A–E and P03-02 are proposals. Owner approval, DDL review, real PostgreSQL/Citus compatibility spike authorization and evidence, permission review and publisher confirmation remain open. No change to authoritative requirements. Revert this checkpoint for rollback. Independent UX studies and governance checks can use approved FR/NFRs and existing docs without selecting a schema or starting application scaffolding.

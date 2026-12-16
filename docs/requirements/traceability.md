@@ -26,3 +26,7 @@
 | NFR09 | Q | P01-02/P03/P05 onward | BR16 | Meet approved quality rules and document exceptions | AT20 run approved integrity checks after migration replay | Reviewed standards matrix and quality report |
 
 Attach commit, environment, actual commands, outcomes, failures and sanitized evidence to each scenario when executed. Automated checks alone cannot establish accessibility, legal compliance or user acceptance. Preserve [P00 adoption blockers](../planning/compatibility.md) and follow the [measurement protocol](../testing/performance-protocol.md).
+
+## Design evidence
+
+[System boundaries and STRIDE](../design/system.md) cover FR01–FR11 and NFR01–NFR09. [Relational design](../design/data.md) and [transaction guards](../design/transactions.md) map to AT02–AT09, AT12 and AT19–AT20. The [operation and access contract](../design/api.md) supplies preconditions for AT01–AT12, AT15 and AT18. Static validation does not count as functional acceptance.

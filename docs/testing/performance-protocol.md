@@ -37,8 +37,32 @@ Percentages and multipliers refer to W05. Smoke runs last 1–2min, routine regr
 
 Run at least three comparable repetitions for acceptance comparisons. Keep conditions equivalent, record variance and investigate noise before deciding. Both absolute targets and regression gates must pass. Relative to the comparable baseline, allow at most P95 +5%, P99 +10%, successful throughput −5%, CPU, memory, I/O and cost each +10%, web bundle +5% within its absolute budget. Preserve commands, raw observations, configuration, resource usage, costs, reconciliation evidence and failed or skipped checks. Predeclare latency endpoints, timeout treatment, observation window and exclusions. Keep client and server measurements distinct.
 
-## Evidence still needed before execution
+## Batch 6B network profiles
 
-The available approval record does not specify exact network profile parameters, complete manual accessibility procedures, full security verification checklist or additional automation frequencies. Recover or confirm these details before affected runs. Record bandwidth, delay, loss, device and usability start/end events. Include automated and manual accessibility evidence and real field data. Proposed manual checks include keyboard navigation, focus, screen reader announcements and error recovery.
+| Profile | Download | Upload | Added RTT | Loss |
+|---|---|---|---|---|
+| Broadband | 50 Mbps | 10 Mbps | 20 ms | 0% |
+| Ordinary mobile | 10 Mbps | 2 Mbps | 80 ms | 0% |
+| Constrained mobile | 1.5 Mbps | 750 Kbps | 150 ms | 1% |
+| Poor connectivity | 400 Kbps | 200 Kbps | 300 ms | 2% |
+| Offline/reconnect | Disconnected | Disconnected | N/A | N/A |
 
-Preserve [security verification](../../SECURITY.md), [test strategy](../../TESTING_STRATEGY.md) and [contribution cadence](../../CONTRIBUTING.md). Keep push lint, formatting, types, affected units and secret scans, PR integration, E2E, contracts, dependency/security and migration checks, and scheduled/release full, load, soak, chaos and recovery checks. These are requirements only. Deployment drill cadence is in NFR08.
+For AT16 report baseline latency separately from added RTT, actual shaping settings, device, route and usability start/end events. Apply NFR05 constrained usability to constrained mobile. Disconnect during submission and verify authorized reconciliation after reconnect under BR17. Preserve physical-device and field evidence requirements.
+
+## Manual accessibility
+
+Check keyboard navigation, screen readers, focus management, contrast, text resizing, touch targets, error announcements, date/time selection and localized content. English and Malayalam are localization test candidates only. Product language scope is separate. Record assistive technology, locale, journey, expected behavior and observed barriers alongside automated WCAG checks.
+
+## Testing frequency
+
+| Trigger | Required checks |
+|---|---|
+| Local/pre-commit | Formatting, lint and targeted fast checks |
+| Push | Affected unit tests, types and secret scanning |
+| PR | Required integration, contract, migration, security and build checks |
+| Performance-sensitive PR | Targeted regression benchmarks in addition to PR checks |
+| Scheduled | Broader regression and dependency checks |
+| Milestone | Full relevant functional, performance and security suites |
+| Release candidate | Full release gates, recovery, accessibility and UAT evidence |
+
+Apply these triggers alongside [security verification](../../SECURITY.md), the [test strategy](../../TESTING_STRATEGY.md) and [contribution requirements](../../CONTRIBUTING.md). Retain push formatting and lint, PR E2E and dependency checks and scheduled/release full suites, load, soak, chaos and recovery checks. Deployment drills follow NFR08. Detailed security procedures still require review. This schedule does not establish that CI or any test has run.

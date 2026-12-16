@@ -4,7 +4,33 @@
 
 ## Source record and limits
 
-- The [ISO catalogue](https://www.iso.org/standards.html) requires follow-up. Requests to ISO standard pages and the catalogue service returned HTTP 403. **All eight ISO references below have unverified editions, parts, amendment status and normative text.** The numbers identify subjects from the existing baseline. Do not infer current editions or clause requirements. Record exact applicable parts, publication dates, amendments, official URLs, access date and reviewer disposition before closing P01-02. Use authorized texts for any clause mapping.
+### ISO catalogue evidence • accessed 2026-12-16
+
+**Bibliographic cross-check.** The [ISO Open Data portal](https://www.iso.org/open-data.html), catalogue and national-body routes including EVS and ANSI were inaccessible from this environment (HTTP 403 on catalogue probes and both direct metadata feed formats). The links in the table identify official catalogue destinations from the records. Direct page contents were not verified.
+
+Compared two independently hosted extracts of the same ISO Open Data source, the [Relaton records](https://github.com/relaton/relaton-data-iso/tree/36ec0f2766038c98d778851c27fea08074f9ffbe/data) ([10 December crawl](https://github.com/relaton/relaton-data-iso/blob/36ec0f2766038c98d778851c27fea08074f9ffbe/provenance.json)) and [11 November ISO Monitor snapshot](https://github.com/szkoleniaauditor-cmd/iso-monitor/blob/5dd094aff4d6660466fe64c499b440c719635f7e/state/iso_snapshot.csv). All 21 IDs, designations, editions, dates and stage codes agree. These are derivative records, not independent publisher attestations. A dash means no associated change identified in the extracts for that edition. Check current status and later changes directly before owner acceptance.
+
+| Catalogue designation | Edition | Applicable subject | Amendment or corrigendum |
+|---|---|---|---|
+| [ISO/IEC 9075-1:2023](https://www.iso.org/standard/76583.html) | 6 | SQL framework | [Cor 1:2026](https://www.iso.org/standard/93690.html) |
+| [ISO/IEC 9075-2:2023](https://www.iso.org/standard/76584.html) | 6 | SQL foundation | [Cor 1:2026](https://www.iso.org/standard/93691.html) |
+| [ISO/IEC 9075-11:2023](https://www.iso.org/standard/76586.html) | 5 | Information and definition schemas for metadata checks | [Cor 1:2026](https://www.iso.org/standard/93695.html) |
+| [ISO/IEC 11179-1:2023](https://www.iso.org/standard/78914.html) | 4 | Metadata framework | — |
+| [ISO/IEC 11179-3:2023](https://www.iso.org/standard/78915.html) | 4 | Registry common facilities | [Amd 1:2026](https://www.iso.org/standard/89914.html) item mapping |
+| [ISO/IEC 11179-4:2004](https://www.iso.org/standard/35346.html) | 2 | Data definitions | — |
+| [ISO/IEC 11179-5:2015](https://www.iso.org/standard/60341.html) | 3 | Naming principles | — |
+| [ISO/IEC 11179-31:2023](https://www.iso.org/standard/78925.html) | 1 | Data specification registration | — |
+| [ISO/IEC 25012:2008](https://www.iso.org/standard/35736.html) | 1 | Data quality model | — |
+| [ISO 8601-1:2019](https://www.iso.org/standard/70907.html) | 1 | Basic date/time rules | [Amd 1:2022](https://www.iso.org/standard/81801.html) technical corrections |
+| [ISO/IEC 27001:2022](https://www.iso.org/standard/82875.html) | 3 | Security management | [Amd 1:2024](https://www.iso.org/standard/88435.html) climate action changes |
+| [ISO/IEC 27002:2022](https://www.iso.org/standard/75652.html) | 3 | Security controls | — |
+| [ISO/IEC 27701:2025](https://www.iso.org/standard/85819.html) | 2 | Privacy management | — |
+| [ISO 22301:2019](https://www.iso.org/standard/75106.html) | 2 | Continuity management | [Amd 1:2024](https://www.iso.org/standard/88412.html) climate action changes |
+
+**Applicability** below is a project assessment. Other SQL and metadata parts and extended date forms are outside the current mapping unless a design needs them. Assess the management amendments at organizational scope. **Normative conformity** requires authorized texts, clause-level analysis and evidence. **Certification** requires a separate formal assessment within a declared scope. Neither has been established.
+
+### Other sources
+
 - RFC Editor and IETF Datatracker requests returned HTTP 403. The linked IETF Tools bibliographic records verified identifiers, titles and publication months only. Check authoritative text, updates and errata before claiming protocol conformance.
 - The IANA distribution and version endpoints were inaccessible (HTTP 403). The linked upstream tag identifies a review example. No runtime tzdb version has been selected or verified.
 
@@ -12,10 +38,10 @@
 
 | Reference and source | Applicability and requirements | Phase and proposed reviewer | Verification and required evidence | Remaining limit |
 |---|---|---|---|---|
-| ISO/IEC 9075 | SQL semantics for constraints, transactions and queries. FR02 FR06 NFR01 NFR09 | P03/P05/P10 database | AT06 AT12 AT20 compare supported behavior with documented dialect exceptions. Retain constraint review, transaction traces and portability ADRs. | Identify relevant parts. Prove PostgreSQL and Citus behavior separately. |
-| ISO/IEC 11179 | Metadata concepts for names, definitions, value domains and lineage. FR03 NFR07 NFR09 | P03 and every change, steward | AT20 compare dictionary against design and changes. Retain owner sign-off and missing-definition report. | Select relevant parts. No metadata registry product requirement. |
+| ISO/IEC 9075 | SQL semantics for constraints, transactions and queries. FR02 FR06 NFR01 NFR09 | P03/P05/P10 database | AT06 AT12 AT20 compare supported behavior with documented dialect exceptions. Retain constraint review, transaction traces and portability ADRs. | Review the listed corrigenda. Prove PostgreSQL and Citus behavior separately. |
+| ISO/IEC 11179 | Metadata concepts for names, definitions, value domains and lineage. FR03 NFR07 NFR09 | P03 and every change, steward | AT20 compare dictionary against design and changes. Retain owner sign-off and missing-definition report. | Confirm dictionary mapping. No metadata registry product requirement. |
 | ISO/IEC 25012 | Quality model for integrity, completeness, confidentiality and recovery. NFR01 NFR04 NFR08 NFR09 | P03/P05/P23 steward | AT12 AT15 AT19 AT20 measure the [quality rules](data-governance.md) and retain counts and exception resolutions. | Project thresholds do not establish coverage of the whole model. |
-| ISO 8601 | Calendar and time representation across schedules and exports. FR03 FR04 BR02 BR08 | P03/P08/P09 API | AT04 compare date-only values and explicit instants across round trips. Archive boundary fixtures and contract review. | Select relevant parts and precision. Local recurrence also requires zone rules. |
+| ISO 8601 | Calendar and time representation across schedules and exports. FR03 FR04 BR02 BR08 | P03/P08/P09 API | AT04 compare date-only values and explicit instants across round trips. Archive boundary fixtures and contract review. | Confirm precision and canonical representation. Local recurrence also requires zone rules. |
 | [RFC 3339](https://github.com/ietf-tools/relaton-data-rfcs/blob/main/data/RFC3339.yaml) 2002-07 | Offset-bearing API timestamps. FR04 FR08 BR02 | P03/P09 API | AT04 AT08 verify offset parsing, serialization, equivalent instants and invalid inputs. Keep contract vectors. | Canonical output, fractional precision and leap-second policy require contract review. |
 | [RFC 9562](https://github.com/ietf-tools/relaton-data-rfcs/blob/main/data/RFC9562.yaml) 2024-05 | Conditional UUID interoperability. NFR02 NFR09 | P03/P05/P21 database | AT13 AT20 check version/variant and cross-runtime round trips. Retain uniqueness checks and write/index comparisons. | UUIDv7 remains proposed. IDs confer neither authority nor reliable business chronology. |
 | [RFC 3629](https://github.com/ietf-tools/relaton-data-rfcs/blob/main/data/RFC3629.yaml) 2003-11 | UTF-8 across client, API, database and exports. FR03 NFR05 NFR09 | P03/P05/P08 API | AT16 AT20 round-trip multilingual data and reject malformed input. Keep encoding and export results. | Collation and normalization are separate decisions. Never silently transform secrets. |

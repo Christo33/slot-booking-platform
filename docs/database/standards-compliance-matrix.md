@@ -1,6 +1,6 @@
 # Database standards applicability and evidence • P01-02
 
-**Pending source-edition verification and owner review.** This is a planning assessment dated 2026-12-16. It establishes neither implementation evidence nor formal conformity. The checks are project requirements derived from the [SRS](../requirements/srs.md), [quality targets](../requirements/nfr.md) and [approved rules](../requirements/business-rules.md). Scenario IDs refer to the [unrun acceptance matrix](../requirements/traceability.md).
+**Owner accepted P01-02 conditionally for planning in SESSION-005.** This is a planning assessment dated 2026-12-16. It establishes neither implementation evidence nor formal conformity. The checks are project requirements derived from the [SRS](../requirements/srs.md), [quality targets](../requirements/nfr.md) and [approved rules](../requirements/business-rules.md). Scenario IDs refer to the [unrun acceptance matrix](../requirements/traceability.md).
 
 ## Source record and limits
 
@@ -8,7 +8,7 @@
 
 **Bibliographic cross-check.** The [ISO Open Data portal](https://www.iso.org/open-data.html), catalogue and national-body routes including EVS and ANSI were inaccessible from this environment (HTTP 403 on catalogue probes and both direct metadata feed formats). The links in the table identify official catalogue destinations from the records. Direct page contents were not verified.
 
-Compared two independently hosted extracts of the same ISO Open Data source, the [Relaton records](https://github.com/relaton/relaton-data-iso/tree/36ec0f2766038c98d778851c27fea08074f9ffbe/data) ([10 December crawl](https://github.com/relaton/relaton-data-iso/blob/36ec0f2766038c98d778851c27fea08074f9ffbe/provenance.json)) and [11 November ISO Monitor snapshot](https://github.com/szkoleniaauditor-cmd/iso-monitor/blob/5dd094aff4d6660466fe64c499b440c719635f7e/state/iso_snapshot.csv). All 21 IDs, designations, editions, dates and stage codes agree. These are derivative records, not independent publisher attestations. A dash means no associated change identified in the extracts for that edition. Check current status and later changes directly before owner acceptance.
+Compared two independently hosted extracts of the same ISO Open Data source, the [Relaton records](https://github.com/relaton/relaton-data-iso/tree/36ec0f2766038c98d778851c27fea08074f9ffbe/data) ([10 December crawl](https://github.com/relaton/relaton-data-iso/blob/36ec0f2766038c98d778851c27fea08074f9ffbe/provenance.json)) and [11 November ISO Monitor snapshot](https://github.com/szkoleniaauditor-cmd/iso-monitor/blob/5dd094aff4d6660466fe64c499b440c719635f7e/state/iso_snapshot.csv). All 21 IDs, designations, editions, dates and stage codes agree. These are derivative records, not independent publisher attestations. A dash means no associated change identified in the extracts for that edition. At P03 design review confirm SQL, metadata, quality and time editions and changes directly with publishers. At affected security, privacy and continuity reviews confirm organizational references. Record official URLs, dates, changes and impact before design sign-off. Conditional planning acceptance does not waive these checks.
 
 | Catalogue designation | Edition | Applicable subject | Amendment or corrigendum |
 |---|---|---|---|

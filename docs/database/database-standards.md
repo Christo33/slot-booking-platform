@@ -1,5 +1,5 @@
 # Database engineering standards and conventions
-Status: approved scope for planning; physical schema and implementation pending. This document sets project design rules, not ISO certification. Verify current editions, applicability and normative text at P01-02 before claiming conformity. PostgreSQL/Citus-specific features are allowed with ADRs; SQL portability is not an absolute goal.
+Status: approved scope for planning; physical schema and implementation pending. This document sets project design rules, not ISO certification. Confirm publisher editions at the affected design reviews and obtain normative evidence before claiming conformity. PostgreSQL/Citus-specific features are allowed with ADRs; SQL portability is not an absolute goal.
 ## Reference framework
 ISO/IEC 9075 (SQL), ISO/IEC 11179 series (metadata registries), ISO/IEC 25012 (data quality model), ISO 8601 (date/time), RFC 3339 (API timestamps), RFC 9562 (UUID), IANA time zone database, UTF-8 (RFC 3629). Security/governance references: ISO/IEC 27001 (ISMS), 27002 (controls), 27701 (privacy management), ISO 22301 (business continuity). Organizational standards require organizational scope and evidence beyond a database. See the [source and evidence matrix](standards-compliance-matrix.md).
 ## Naming and types

@@ -11,7 +11,7 @@ Status: P01-01 documentation complete. No implementation or runtime acceptance.
 | P00-01 | Merged in PR #3 | Decision process and capability checklist |
 | P00-02 | Merged in PR #3 | [Core evidence, adoption blockers and schedule](docs/planning/compatibility.md) |
 | P01-01 | Documentation complete | [Approved rules](docs/requirements/business-rules.md) and [quality targets](docs/requirements/nfr.md) linked to [acceptance scenarios](docs/requirements/traceability.md) |
-| P01-02 | Pending edition verification and owner review | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
+| P01-02 | Conditionally accepted for planning | [Applicability matrix](docs/database/standards-compliance-matrix.md) and [quality rules](docs/database/data-governance.md) |
 | P02 through P04 | Pending | Design and UX |
 | P05–P27 | Pending | Implementation and validation after applicable gates |
 | Hardware inventory / sizing | Deferred | Only revisit for measured workload or deployment need |
@@ -53,8 +53,14 @@ python3 scripts/check_requirements.py passed (0) across 19 documents and 88 loca
 
 2026-12-16 UTC, first check 12:35:14. Owner authorized documentation and validation updates on docs/session-002-requirements and draft PR #4. Clean local, fetched and PR heads matched 272d7a8. Reviewed P01-02 applicability and DQ01–DQ05 against NFR09. No threshold changes.
 
-Updated the performance protocol with the approved Batch 6B network, manual accessibility and frequency details. The standards matrix records eight families, 14 base publications and seven changes. Direct ISO, IEC and national catalogue requests and ISO feed retrieval via curl returned HTTP 403 including retries. python3 /tmp/s004/compare.py (temporary snapshot comparison) passed (0) for 21 records across two ISO Open Data extracts and the matrix URLs. Direct verification of current editions and changes remains open before owner acceptance. No purchase or conformity claim.
+Updated the performance protocol with the approved Batch 6B network, manual accessibility and frequency details. The standards matrix records eight families, 14 base publications and seven changes. Direct ISO, IEC and national catalogue requests and ISO feed retrieval via curl returned HTTP 403 including retries. python3 /tmp/s004/compare.py (temporary snapshot comparison) passed (0) for 21 records across two ISO Open Data extracts and the matrix URLs. Publisher verification was outstanding at this checkpoint. No purchase or conformity claim.
 
 python3 scripts/check_requirements.py and git diff --check passed (0). No application tests, performance measurements, UI evidence, infrastructure or spending. Revert the session documentation commits in reverse order for rollback.
 
-Validation checkpoint 12:40 UTC. Extended scripts/check_requirements.py and retained scripts/test_check_requirements.py. Run python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py from the repository. Both passed (0) across 19 documents, 88 local links, all 20 requirement and scenario mappings, 17 business rules, 10 workload profiles, 12 references, five quality rules, five network profiles and seven triggers. The control passed and 18 mutations failed as intended in isolated temporary copies. git diff --check 272d7a8 and git diff --exit-code 272d7a8 -- docs/requirements passed (0). Documentation checks cannot verify publisher status. P01-02 remains blocked on that evidence.
+Validation checkpoint 12:40 UTC. Extended scripts/check_requirements.py and retained scripts/test_check_requirements.py. Run python3 scripts/check_requirements.py and python3 scripts/test_check_requirements.py from the repository. Both passed (0) across 19 documents, 88 local links, all 20 requirement and scenario mappings, 17 business rules, 10 workload profiles, 12 references, five quality rules, five network profiles and seven triggers. The control passed and 18 mutations failed as intended in isolated temporary copies. git diff --check 272d7a8 and git diff --exit-code 272d7a8 -- docs/requirements passed (0). Documentation checks cannot verify publisher status. That checkpoint preceded conditional acceptance in SESSION-005.
+
+## SESSION-005 • Planning acceptance
+
+2026-12-16 13:08:58 UTC. Owner authorized P01-02 through P05 in dependency order with gated implementation. Clean requirements branch f269d54 matched draft PR #4. Owner conditionally accepted P01-02 based on the 21 catalogue records and reviewed quality rules. Updated this record, database standards and applicability matrix. Direct publisher confirmation moves to the relevant design reviews. No normative, legal, security, licensing, adoption or spending approval follows.
+
+python3 scripts/check_requirements.py, python3 scripts/test_check_requirements.py and git diff --check origin/main passed (0). No runtime, UI or performance tests apply to this checkpoint. No expenditure. Revert the planning commit to restore the previous gate. Keep subsequent design work separate from PR #4.

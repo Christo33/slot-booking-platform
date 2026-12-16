@@ -67,3 +67,9 @@ Hardware inventory and infrastructure sizing remain deferred.
 ## SESSION-005 • Pre-adoption recheck
 
 2026-12-16. npm view @nestjs/platform-fastify@latest version dependencies.fastify returned 12.7.1 and exact 5.12.8. npm view fastify version returned 5.12.10. GitHub upstream Fastify security advisories still list 5.12.9 as the fixed version for the three findings above. The blocking adapter has not been installed. Preserve the upstream compatibility and negative-test gate. GitHub reported main unprotected and no required status checks. The proposed Foundation workflow uses the GitHub checkout action v7.0.1 at its resolved immutable commit (MIT). No application adoption is implied.
+
+## SESSION-006 • Adoption remains gated
+
+Registry metadata on 2026-12-16 still shows NestJS adapter 12.7.1 and legacy 11.2.14 pinning Fastify 5.12.8. The next prerelease 12.0.0-alpha.7 pins 5.12.1. Upstream advisories still list 5.12.9 as the first fixed release for the three recorded findings. No secure supported pair was found among these candidates. Keep the adapter blocked. A newer direct Fastify dependency alone leaves the nested pin unresolved.
+
+Nx 24.1.1 still declares TypeScript ^5.8 or ^6.0, excluding latest 7.0.2. Next 16.5.2 accepts React 19 and requires Node ≥20.9. Preserve the Expo 58.1.3 bundled RN 0.88.2 and React 19.3.0 pairing above despite newer individual releases. pnpm 11.25.0 and Node 24.22.3 were observed locally. Refresh the Node security patch and prove the complete dependency resolution, audit, lockfile and smoke tests before selection. No application dependencies selected or installed during this review.

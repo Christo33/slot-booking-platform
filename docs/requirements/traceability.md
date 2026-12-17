@@ -30,3 +30,12 @@ Attach commit, environment, actual commands, outcomes, failures and sanitized ev
 ## Design evidence
 
 [System boundaries and STRIDE](../design/system.md) cover FR01–FR11 and NFR01–NFR09. [Relational design](../design/data.md) and [transaction guards](../design/transactions.md) map to AT02–AT09, AT12 and AT19–AT20. The [operation and access contract](../design/api.md) supplies preconditions for AT01–AT12, AT15 and AT18. Static validation does not count as functional acceptance.
+
+### Registered authentication evidence
+
+FR01 and NFR04 have partial P06 implementation evidence. The local Keycloak
+realm and browser smoke verify registered login and logout. The public-client
+protocol smoke verifies PKCE and refresh, and rejects a real ID token at the
+API. JWT and native session logic tests cover negative cases independently.
+Native-device execution, production session infrastructure, BR11 guest
+verification and P07 tenant authorization remain pending.

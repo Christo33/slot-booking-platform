@@ -197,3 +197,31 @@ Remediation owner is the repository maintainer. Review upstream releases by
 2026-12-23 and on the next toolchain upgrade. Treat untrusted build inputs as a
 separate exposure from application HTTP traffic. Native evidence and
 repository governance still gate P05 acceptance. P06 remains pending.
+
+## SESSION-010 • Isolated registered authentication
+
+Started at verified P05 head 49d94f0 under the narrow owner sequencing
+exception in CONTRIBUTING.md. Keycloak 26.8.3 and PostgreSQL 18.7 ship as
+digest-pinned local-only containers. Provider readiness, discovery and JWKS
+passed. The dedicated role has no superuser, role creation, database creation
+or replication permissions. Quarkus reported 29.149 seconds on first start
+and 7.957 seconds after restart.
+
+NestJS verifies RS256 access tokens with jose 6.3.1. Next uses openid-client
+6.9.1 for confidential Code + PKCE, state, nonce and signature verification.
+Chromium passed real sign-in, logout, same-origin enforcement, invalid state,
+invalid nonce and Secure/HttpOnly/SameSite cookies. Local login including
+browser automation was 535 ms in one run. A real public-client browser
+protocol smoke passed PKCE, refresh and ID-token rejection. Its first protected
+API request took 39.40 ms and 25 warm requests measured 0.83 ms median and
+1.69 ms p95. This is loopback endpoint latency, separate from P05 liveness.
+
+The native shell uses Expo AuthSession 58.0.20, SecureStore 58.0.4 and
+WebBrowser 58.1.0. The native logic handles callback validation, cancellation,
+expiry, refresh failure and local credential removal before provider logout.
+Native runtime testing remains pending because no ADB, SDK, emulator or device
+is available. BR11 guest OTP and linking remain open without any development
+bypass. P05 and P06 acceptance, P07 authorization, governance and deployment
+remain pending. Reviewed upstream Keycloak release and advisory records.
+The workspace audit reported zero high or critical and the same two moderate
+and one low minimatch findings documented above.

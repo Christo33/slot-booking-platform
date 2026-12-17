@@ -37,6 +37,21 @@ paths:
         default:
           $ref: '#/components/responses/Error'
       security: []
+  /v1/identity/me:
+    get:
+      operationId: getIdentity
+      summary: Read the verified external identity
+      x-authorization: identity
+      parameters: []
+      responses:
+        '200':
+          description: Verified issuer and subject pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalIdentity'
+        '401':
+          $ref: '#/components/responses/Error'
   /v1/tenants/{tenant}/guest/challenges:
     post:
       operationId: requestChallenge
@@ -580,6 +595,16 @@ components:
       name: X-Provider-Signature
       in: header
   schemas:
+    ExternalIdentity:
+      type: object
+      additionalProperties: false
+      required: [issuer, subject]
+      properties:
+        issuer:
+          type: string
+          format: uri
+        subject:
+          type: string
     Policy:
       type: object
       additionalProperties: false

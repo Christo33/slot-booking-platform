@@ -111,3 +111,46 @@ For the web budget, build and start Next in production, then run
 Playwright, Node and a running API. The script reports three cold browser
 contexts after one warmup and applies a 150,000-byte inclusive Brotli-equivalent
 budget.
+
+### Keycloak development authentication
+
+Use the following local-only stack. Bootstrap a disposable identity for the
+browser smoke. Keep the generated directory private and outside the checkout.
+
+```sh
+python3 scripts/setup_local_identity.py /tmp/slot-auth-local --test-user
+docker compose --env-file /tmp/slot-auth-local/.env -p slot-auth-local -f infrastructure/local/identity/compose.yaml up -d --wait
+set -a
+. /tmp/slot-auth-local/.env
+set +a
+pnpm api
+```
+
+Source the same environment in another terminal and run `pnpm web`. Open
+`http://127.0.0.1:3000/account` using the same host as configured. The local
+realm issuer is `http://127.0.0.1:8180/realms/slot`. API identity is
+`GET /v1/identity/me` with a verified `slot-api` access token. The fixtures do
+not contain deployed accounts. Use the generated test credentials locally.
+Stop both app processes and use the same Compose command with `stop` to stop
+only the identity service and its database.
+
+The local Compose binds the provider to loopback and uses a dedicated PostgreSQL
+database. Set HTTPS origins and issuer for production environments with vetted
+secrets, production Keycloak configuration and a reviewed shared web session
+store. The local in-memory session store is process-scoped and capped.
+Secure HttpOnly cookies remain enabled on localhost. Cleartext OIDC is allowed
+only for explicitly configured loopback development origins. Web sessions
+expire at the access token deadline or five minutes, whichever comes first.
+
+For Chromium use `python3 scripts/check_auth_web.py` and
+`python3 scripts/check_public_oidc.py` with Playwright, Chromium and the sourced
+fixture environment. Generate a separate fixture with
+`--test-user --test-token-seconds 20` to exercise expired-session replay. A
+physical native development build uses the `slotbooking` URL scheme. Set
+`EXPO_PUBLIC_AUTH_ISSUER` and `EXPO_PUBLIC_API_ORIGIN`. For USB development,
+reverse both ports 8180 and 4000 with ADB and set
+`EXPO_PUBLIC_AUTH_LOOPBACK_HTTP=true`. Release builds require HTTPS. Complete
+native-device verification before approval.
+
+Identity responses include only issuer and subject. Tenant membership,
+authorization and BR11 guest verification are separate tasks.

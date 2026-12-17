@@ -20,6 +20,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <a href="#customer">Customer</a>
             <a href="#provider">Provider</a>
             <a href="#administrator">Administrator</a>
+            <a href="/account">Account</a>
           </nav>
         </header>
         <main id="main" tabIndex={-1}>

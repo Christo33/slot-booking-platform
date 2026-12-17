@@ -19,6 +19,7 @@ import {
 } from "@nestjs/platform-fastify";
 import { Pool } from "pg";
 import type { Liveness, Readiness } from "../../../libs/contracts";
+import { AccessTokens, IdentityController, TOKEN_VERIFIER } from "./auth";
 import { apiEndpoint } from "../../../libs/config";
 
 export function configuration(env: NodeJS.ProcessEnv) {
@@ -65,7 +66,14 @@ export function configuration(env: NodeJS.ProcessEnv) {
   const host = env.API_HOST ?? "127.0.0.1";
   if (!host || /[\s/\\]/.test(host))
     throw new Error("API_HOST must be a hostname or IP address");
-  return { port, database, origin, host };
+  return {
+    port,
+    database,
+    origin,
+    host,
+    issuer: env.AUTH_ISSUER,
+    allowLoopbackHttp: env.AUTH_ALLOW_LOOPBACK_HTTP === "true",
+  };
 }
 
 const DATABASE = Symbol("DATABASE");
@@ -142,13 +150,29 @@ class ErrorFilter {
     const reply = http.getResponse();
     const request = http.getRequest();
     const status = error instanceof HttpException ? error.getStatus() : 500;
+    if (status === 401) reply.header("www-authenticate", "Bearer");
     if (status === 500) request.log.error("Unhandled request failure");
+    if (status === 401) {
+      void reply
+        .status(401)
+        .send({
+          code: "unauthorized",
+          correlationId: request.id,
+          retryable: false,
+        });
+      return;
+    }
     const payload =
       status === 503
         ? { status: "unavailable", database: "unreachable" }
         : {
             statusCode: status,
-            error: status === 404 ? "Not found" : "Request failed",
+            error:
+              status === 404
+                ? "Not found"
+                : status === 401
+                  ? "Unauthorized"
+                  : "Request failed",
           };
     void reply.status(status).send({ ...payload, requestId: request.id });
   }
@@ -163,9 +187,22 @@ export async function createApp(
 ) {
   const module: DynamicModule = {
     module: FoundationModule,
-    controllers: [HealthController],
+    controllers: settings.issuer
+      ? [HealthController, IdentityController]
+      : [HealthController],
     providers: [
       { provide: DATABASE, useFactory: () => new Database(settings.database) },
+      ...(settings.issuer
+        ? [
+            {
+              provide: TOKEN_VERIFIER,
+              useValue: new AccessTokens(
+                settings.issuer,
+                settings.allowLoopbackHttp,
+              ),
+            },
+          ]
+        : []),
     ],
   };
   const adapter = new FastifyAdapter({

@@ -6,3 +6,8 @@ export interface Readiness {
 export interface Liveness {
   status: "ok";
 }
+
+export interface ExternalIdentity {
+  issuer: string;
+  subject: string;
+}

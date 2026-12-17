@@ -9,6 +9,7 @@ Every operation names a policy in x-authorization. Default deny. The tenant in t
 | Policy | Allowed authority | Required denial case |
 |---|---|---|
 | public | Minimal live/ready probes, challenge creation and guest proof only | No diagnostics, enumeration or link-purpose challenge redemption as guest |
+| identity | Valid registered access token for the slot-api audience | No roles, tenant information, email or authorization grant |
 | account | Authenticated registered account and fresh matching link proof | No guest, contact-only merge or conflicting identity |
 | reader | Scoped verified customer or permitted staff | No other tenant, unpublished service or private customer detail |
 | owner | Registered customer or verified guest acting on their own records | No history enumeration, guest admin grant or mandatory-notice opt-out |

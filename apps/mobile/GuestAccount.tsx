@@ -83,10 +83,16 @@ export default function GuestAccount() {
   const [now, setNow] = useState(Date.now());
   const busy = useRef(false);
 
+  const resendAt = flow?.resendAt;
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
+    if (!resendAt || resendAt <= Date.now()) return;
+    const timer = setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current >= resendAt) clearInterval(timer);
+    }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [resendAt]);
 
   useEffect(() => {
     if (!localTenant) return;

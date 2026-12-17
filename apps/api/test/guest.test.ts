@@ -92,6 +92,17 @@ test(
         return { ...receipt, ...proof, sendMs: performance.now() - start };
       }
 
+      const unsupported = await post("challenges", {
+        destination: fresh(),
+        channel: "mobile",
+        purpose: "guest",
+      });
+      assert.equal(unsupported.status, 400);
+      assert.deepEqual(await unsupported.json(), {
+        code: "invalid_request",
+        correlationId: unsupported.headers.get("x-request-id"),
+        retryable: false,
+      });
       const primary = fresh();
       const requestBefore = sqlCalls;
       const first = await open(primary);

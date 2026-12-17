@@ -178,6 +178,18 @@ class ErrorFilter {
       });
       return;
     }
+    if (request.routeOptions?.url?.startsWith("/v1/tenants/:tenant/guest/")) {
+      const code =
+        status === 400
+          ? "invalid_request"
+          : status === 404
+            ? "not_found"
+            : "request_failed";
+      void reply
+        .status(status)
+        .send({ code, correlationId: request.id, retryable: status >= 500 });
+      return;
+    }
     const payload =
       status === 503
         ? { status: "unavailable", database: "unreachable" }

@@ -39,3 +39,13 @@ protocol smoke verifies PKCE and refresh, and rejects a real ID token at the
 API. JWT and native session logic tests cover negative cases independently.
 Native-device execution, production session infrastructure, BR11 guest
 verification and P07 tenant authorization remain pending.
+
+### BR11 guest email evidence
+
+FR01, NFR04 and BR11 have local email guest evidence from real PostgreSQL,
+Mailpit and Chromium. Tests cover OTP expiry and single use, concurrent
+issuance and verification, rolling limits, blocked or uncertain delivery,
+restricted identity, session expiry and revocation. The native guest UI has
+contract and storage logic tests and an Android bundle. Device execution,
+phone verification, fresh-proof account linking and tenant authorization
+remain pending.

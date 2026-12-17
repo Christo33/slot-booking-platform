@@ -234,3 +234,48 @@ was 117,782 bytes in each of three fresh contexts after one warmup, compared
 with 117,773 on P05. This is below 150,000 bytes. Android Hermes export was
 1,606,192 bytes versus 1,497,501 on P05. One workspace build took 12.18 seconds
 with a warm local toolchain cache. Build duration is a smoke observation.
+
+## SESSION-011 • Guest email verification
+
+P06 continued on the isolated authentication branch from e1cd9cb. Added the
+BR11 PostgreSQL migration and a dedicated DML-only guest role. Email proofs
+use keyed SHA-256 HMAC over tenant, challenge, destination digest and code.
+Destinations are canonicalized ASCII email values. Application tables retain
+destination and session digests and contain no plaintext OTP or address.
+The transaction checks database time after taking a serialization lock,
+counts attempts atomically, enforces destination and system/IP/tenant
+windows and consumes one successful proof. No registered or tenant privileges
+are derived. The absolute guest session expires after thirty minutes and
+logout revokes it in PostgreSQL. Cleanup removes expired proofs, windows and
+sessions. This locking design and transport are scoped to local evidence.
+
+Mailpit 1.35.1 and PostgreSQL 18.7 ship as digest-pinned loopback containers.
+Reviewed published Mailpit advisories against the pinned release. Nodemailer
+10.6.7 sends actual SMTP with bounded waits and never retries an uncertain
+delivery. Refusal and timeout consume the send quota. The capture inbox is
+development-only and retains a bounded set of disposable messages. No paid
+provider messaging occurred. The nominal path uses one SMTP attempt per
+accepted initial verification, with resends bounded to three sends in any
+rolling five-minute destination window. A successful session may have
+required retries, so one smoke sample is not a provider-cost estimate.
+
+Local tests confirmed exact expiry equality on the runtime eligibility
+predicate, incorrect and expired codes, concurrent single use, resend races,
+five attempts, destination mismatch, replay, timeout, cooldown, rolling cap
+and session expiry/revocation. Chromium exercised guest email entry, actual
+inbox OTP, origin rejection, secure cookies and revoked-cookie replay.
+Mobile implements the same email flow and stores bound credentials in SecureStore.
+Native execution remains pending. Registered callbacks claim the flow once
+and discard completion if the flow was cancelled during the exchange.
+The registered session store is still capped and process-local.
+
+Observed one local SMTP request plus inbox capture in 112.5 ms, a two-request
+verification race in 31.2 ms and session identity at 2.8 ms. Instrumentation
+counted 13 database statements for an accepted request, 12 for one successful
+verification and 1 for a session read. These are smoke observations under
+loopback conditions. Capture latency includes the inbox query. Delivery
+latency and pricing for external providers have not been measured.
+
+Phone OTP, fresh-proof account linking, production delivery and production
+session/abuse infrastructure remain pending. No P07 authorization or booking
+changes. P05 and P06 acceptance and repository governance remain pending.

@@ -18,6 +18,11 @@ export default async function Account({
   return (
     <section>
       <h1>Account</h1>
+      {process.env.GUEST_TENANT_ID && (
+        <p>
+          <a href="/guest">Verify email as a guest</a>
+        </p>
+      )}
       {params.login === "failed" && (
         <p role="alert">Sign-in could not be completed. Please try again.</p>
       )}

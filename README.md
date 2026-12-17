@@ -154,3 +154,47 @@ native-device verification before approval.
 
 Identity responses include only issuer and subject. Tenant membership,
 authorization and BR11 guest verification are separate tasks.
+
+### Local BR11 guest email verification
+
+The isolated guest stack uses PostgreSQL and Mailpit, with ports published only
+on loopback. Mailpit captures real SMTP messages and has no external relay.
+Use disposable addresses. Captured messages contain test codes and age out
+after one hour. Keep the inbox private.
+
+```sh
+python3 scripts/setup_local_guest.py /tmp/slot-guest-local
+docker compose --env-file /tmp/slot-guest-local/.env -p slot-guest-local -f infrastructure/local/guest/compose.yaml up -d --wait
+set -a
+. /tmp/slot-guest-local/.env
+set +a
+pnpm api
+```
+
+Source the guest environment in the web terminal and run `pnpm web`.
+To run registered login in the same processes, also load the Keycloak
+environment there. Open `http://127.0.0.1:3000/guest` and read the disposable
+message at `http://127.0.0.1:8025`. The guest API shares the app port and uses
+the generated tenant scope. Use the same Compose command with `stop` to stop
+the fixture. The initialization migration runs only against a fresh named
+volume. Keep different fixtures in distinct projects and preserve their
+generated variables together.
+
+For real transaction tests, use the disposable guest database owner, never an
+application or production administrator. Keep the connection string private.
+
+```sh
+scheme=postgresql
+export GUEST_TEST_ADMIN_URL="$scheme://postgres:$SLOT_GUEST_DB_ADMIN_PASSWORD@127.0.0.1:55433/slot_guest"
+pnpm exec tsx --tsconfig apps/api/tsconfig.json --test apps/api/test/guest.test.ts
+python3 scripts/check_guest_web.py
+```
+
+Mobile development builds can set `EXPO_PUBLIC_GUEST_TENANT_ID` to the
+fixture tenant, `EXPO_PUBLIC_API_ORIGIN` to the API and
+`EXPO_PUBLIC_GUEST_LOOPBACK_HTTP=true` for USB-forwarded loopback HTTP.
+Device verification remains pending. Phone delivery and account linking
+are disabled. The isolated implementation uses one configured tenant and
+a database serialization lock. Production tenant scope resolution, ingress
+actor attribution, durable abuse policy, trusted delivery and session
+infrastructure require separate review.

@@ -1,0 +1,25 @@
+services:
+  guest-db:
+    image: postgres:18.7@sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1
+    environment:
+      POSTGRES_DB: slot_guest
+      POSTGRES_PASSWORD: ${SLOT_GUEST_DB_ADMIN_PASSWORD:?Generate guest environment}
+      SLOT_GUEST_DB_PASSWORD: ${SLOT_GUEST_DB_PASSWORD:?Generate guest environment}
+    ports: ["127.0.0.1:55433:5432"]
+    volumes:
+      - ./init.sh:/docker-entrypoint-initdb.d/01-br11.sh:ro
+      - ./001-br11.sql:/br11/001-br11.sql:ro
+      - guest-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-d", "slot_guest"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment:
+      MP_MAX_MESSAGES: "50"
+      MP_MAX_AGE: 1h
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+volumes:
+  guest-data:

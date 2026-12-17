@@ -55,13 +55,13 @@ paths:
   /v1/tenants/{tenant}/guest/challenges:
     post:
       operationId: requestChallenge
-      summary: requestChallenge
+      summary: Request a guest email code
       x-authorization: public
       parameters:
       - $ref: '#/components/parameters/Tenant'
       responses:
-        '200':
-          description: Definitive response
+        '202':
+          description: Generic receipt. Delivery and rate decisions are undisclosed.
           content:
             application/json:
               schema:
@@ -74,17 +74,40 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Challenge'
+              $ref: '#/components/schemas/GuestEmailChallenge'
+  /v1/tenants/{tenant}/guest/challenges/resend:
+    post:
+      operationId: resendGuestChallenge
+      summary: Request a replacement guest email code
+      x-authorization: public
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      responses:
+        '202':
+          description: Generic receipt
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChallengeReceipt'
+        default:
+          $ref: '#/components/responses/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuestResend'
   /v1/tenants/{tenant}/guest/verify:
     post:
       operationId: verifyGuest
-      summary: verifyGuest
+      summary: Consume a guest code
       x-authorization: public
       parameters:
       - $ref: '#/components/parameters/Tenant'
       responses:
         '200':
-          description: Definitive response
+          description: Restricted guest session
           content:
             application/json:
               schema:
@@ -97,7 +120,38 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Proof'
+              $ref: '#/components/schemas/GuestProof'
+  /v1/tenants/{tenant}/guest/session:
+    get:
+      operationId: readGuestSession
+      summary: Read active restricted guest identity
+      x-authorization: guest
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      security:
+      - GuestBearer: []
+      responses:
+        '200':
+          description: Verified guest identity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifiedGuestIdentity'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: endGuestSession
+      summary: Revoke the supplied guest credential
+      x-authorization: guest
+      parameters:
+      - $ref: '#/components/parameters/Tenant'
+      security:
+      - GuestBearer: []
+      responses:
+        '204':
+          description: Guest credential invalidated
+        default:
+          $ref: '#/components/responses/Error'
   /v1/tenants/{tenant}/identity/link:
     post:
       operationId: linkAccount
@@ -587,6 +641,10 @@ paths:
               $ref: '#/components/schemas/Callback'
 components:
   securitySchemes:
+    GuestBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
     Bearer:
       type: http
       scheme: bearer
@@ -595,6 +653,34 @@ components:
       name: X-Provider-Signature
       in: header
   schemas:
+    GuestEmailChallenge:
+      type: object
+      required: [destination, channel, purpose]
+      properties:
+        destination: {type: string, format: email, maxLength: 254}
+        channel: {type: string, enum: [email]}
+        purpose: {type: string, enum: [guest]}
+    GuestResend:
+      type: object
+      required: [destination, challengeId]
+      properties:
+        destination: {type: string, format: email, maxLength: 254}
+        challengeId: {type: string, format: uuid}
+    GuestProof:
+      type: object
+      required: [destination, challengeId, otp]
+      properties:
+        destination: {type: string, format: email, maxLength: 254}
+        challengeId: {type: string, format: uuid}
+        otp: {type: string, pattern: '^[0-9]{6}$'}
+    VerifiedGuestIdentity:
+      type: object
+      additionalProperties: false
+      required: [kind, subject, expiresAt]
+      properties:
+        kind: {type: string, enum: [guest]}
+        subject: {type: string, format: uuid}
+        expiresAt: {type: string, format: date-time}
     ExternalIdentity:
       type: object
       additionalProperties: false
@@ -854,7 +940,9 @@ components:
       required:
       - challengeId
       - expiresAt
+      - resendAfterSeconds
       properties:
+        resendAfterSeconds: {type: integer, enum: [60]}
         challengeId:
           type: string
           format: uuid

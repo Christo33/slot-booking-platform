@@ -48,7 +48,7 @@ if "--dot" not in sys.argv:
                 sys.exit(f"Duplicate action or missing authorization: {action}")
             operations.add(action)
             security = op.get("security", api["security"])
-            if not security and action not in {"live", "ready", "requestChallenge", "verifyGuest"}:
+            if not security and action not in {"live", "ready", "requestChallenge", "resendGuestChallenge", "verifyGuest"}:
                 sys.exit(f"Unexpected public access: {action}")
             parameters = [api["components"]["parameters"][x["$ref"].split("/")[-1]]
                           for x in op["parameters"]]

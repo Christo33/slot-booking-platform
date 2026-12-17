@@ -7,6 +7,7 @@ import {
   HttpException,
   Inject,
   Module,
+  Optional,
   ServiceUnavailableException,
   type ArgumentsHost,
   type DynamicModule,
@@ -20,6 +21,12 @@ import {
 import { Pool } from "pg";
 import type { Liveness, Readiness } from "../../../libs/contracts";
 import { AccessTokens, IdentityController, TOKEN_VERIFIER } from "./auth";
+import {
+  GUEST,
+  GuestController,
+  GuestService,
+  guestConfiguration,
+} from "./guest";
 import { apiEndpoint } from "../../../libs/config";
 
 export function configuration(env: NodeJS.ProcessEnv) {
@@ -71,6 +78,7 @@ export function configuration(env: NodeJS.ProcessEnv) {
     database,
     origin,
     host,
+    guest: guestConfiguration(env),
     issuer: env.AUTH_ISSUER,
     allowLoopbackHttp: env.AUTH_ALLOW_LOOPBACK_HTTP === "true",
   };
@@ -127,7 +135,10 @@ class Database implements OnApplicationShutdown {
 
 @Controller()
 class HealthController {
-  constructor(@Inject(DATABASE) private readonly database: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly database: Database,
+    @Optional() @Inject(GUEST) private readonly guest?: GuestService,
+  ) {}
 
   @Get("live")
   live(): Liveness {
@@ -136,10 +147,17 @@ class HealthController {
 
   @Get("ready")
   async ready(): Promise<Readiness> {
-    const result = await this.database.readiness();
-    if (result.status === "unavailable")
-      throw new ServiceUnavailableException(result);
-    return result;
+    const [result, guestReady] = await Promise.all([
+      this.database.readiness(),
+      this.guest?.ready(),
+    ]);
+    if (result.status === "unavailable" || guestReady === false) {
+      throw new ServiceUnavailableException({
+        status: "unavailable",
+        database: "unreachable",
+      });
+    }
+    return guestReady ? { status: "ready", database: "reachable" } : result;
   }
 }
 
@@ -178,12 +196,16 @@ export async function createApp(
   settings: ReturnType<typeof configuration>,
   logging = true,
 ) {
+  const guest = settings.guest ? new GuestService(settings.guest) : undefined;
   const module: DynamicModule = {
     module: FoundationModule,
-    controllers: settings.issuer
-      ? [HealthController, IdentityController]
-      : [HealthController],
+    controllers: [
+      HealthController,
+      ...(settings.issuer ? [IdentityController] : []),
+      ...(guest ? [GuestController] : []),
+    ],
     providers: [
+      ...(guest ? [{ provide: GUEST, useValue: guest }] : []),
       { provide: DATABASE, useFactory: () => new Database(settings.database) },
       ...(settings.issuer
         ? [

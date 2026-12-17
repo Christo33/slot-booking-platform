@@ -37,6 +37,7 @@ export default function Account() {
           : "Sign in through the identity provider.",
       );
     } catch {
+      setSignedIn(false);
       setMessage(
         action === "logout"
           ? "Sign-out could not be fully confirmed."

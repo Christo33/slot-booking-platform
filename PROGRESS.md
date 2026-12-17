@@ -225,3 +225,12 @@ bypass. P05 and P06 acceptance, P07 authorization, governance and deployment
 remain pending. Reviewed upstream Keycloak release and advisory records.
 The workspace audit reported zero high or critical and the same two moderate
 and one low minimatch findings documented above.
+
+Additional local evidence used Node 24.24.0 and Linux x86-64. With a fresh
+compiled API process the first protected request was 30.71 ms. Twenty-five
+warm loopback requests had median 0.95 ms and p95 1.51 ms. The live Keycloak
+container sample was 1.864 GiB. Chromium Brotli-equivalent route measurement
+was 117,782 bytes in each of three fresh contexts after one warmup, compared
+with 117,773 on P05. This is below 150,000 bytes. Android Hermes export was
+1,606,192 bytes versus 1,497,501 on P05. One workspace build took 12.18 seconds
+with a warm local toolchain cache. Build duration is a smoke observation.

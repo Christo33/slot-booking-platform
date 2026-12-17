@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import * as oidc from "openid-client";
 import { trustedOidcUrl } from "../../../../libs/config/oidc";
 import type { ExternalIdentity } from "../../../../libs/contracts";
@@ -47,7 +46,7 @@ function put<T extends { expires: number }>(records: Map<string, T>, entry: T) {
     if (records.size >= maximumSessions)
       throw new Error("Authentication capacity reached");
   }
-  const key = randomBytes(32).toString("base64url");
+  const key = oidc.randomState();
   records.set(key, entry);
   return key;
 }

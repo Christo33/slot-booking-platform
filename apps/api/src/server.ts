@@ -153,13 +153,11 @@ class ErrorFilter {
     if (status === 401) reply.header("www-authenticate", "Bearer");
     if (status === 500) request.log.error("Unhandled request failure");
     if (status === 401) {
-      void reply
-        .status(401)
-        .send({
-          code: "unauthorized",
-          correlationId: request.id,
-          retryable: false,
-        });
+      void reply.status(401).send({
+        code: "unauthorized",
+        correlationId: request.id,
+        retryable: false,
+      });
       return;
     }
     const payload =
@@ -167,12 +165,7 @@ class ErrorFilter {
         ? { status: "unavailable", database: "unreachable" }
         : {
             statusCode: status,
-            error:
-              status === 404
-                ? "Not found"
-                : status === 401
-                  ? "Unauthorized"
-                  : "Request failed",
+            error: status === 404 ? "Not found" : "Request failed",
           };
     void reply.status(status).send({ ...payload, requestId: request.id });
   }

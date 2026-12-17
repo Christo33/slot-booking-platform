@@ -33,6 +33,10 @@ with sync_playwright() as p:
             page.goto(urlunsplit(url._replace(query=urlencode(query, doseq=True))))
         page.locator("#username").fill(os.environ["SLOT_TEST_USER"])
         page.locator("#password").fill(os.environ["SLOT_TEST_PASSWORD"])
+        flow_cookie = next(c for c in context.cookies() if c["name"] == "__Host-slot-login")
+        callbacks = []
+        page.on("request", lambda request: callbacks.append(request.url)
+                if request.url.startswith(origin + "/auth/callback?") else None)
         page.locator("#kc-login").click()
         if tamper:
             page.get_by_text("Sign-in could not be completed", exact=False).wait_for()
@@ -46,6 +50,15 @@ with sync_playwright() as p:
             cookie = next(c for c in context.cookies() if c["name"] == "__Host-slot-session")
             assert cookie["httpOnly"] and cookie["secure"] and cookie["sameSite"] == "Lax"
             assert cookie["path"] == "/"
+            assert len(callbacks) == 1
+            replay = browser.new_context()
+            replay.add_cookies([flow_cookie])
+            replay_page = replay.new_page()
+            replay_page.goto(callbacks[0])
+            replay_page.get_by_text("Sign-in could not be completed", exact=False).wait_for()
+            assert replay_page.evaluate("async () => (await fetch('/auth/session')).status") == 401
+            replay.close()
+            print("Consumed callback and flow cookie replay rejected")
             page.get_by_role("button", name="Sign out", exact=True).click()
             if "8180" in page.url:
                 page.get_by_role("button", name="Logout", exact=False).or_(page.locator("#kc-logout")).first.click()

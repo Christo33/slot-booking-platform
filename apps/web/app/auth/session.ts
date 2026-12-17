@@ -13,7 +13,13 @@ export const cookieOptions = {
 export const loginLifetime = 300;
 const maximumSessions = 1024;
 
-type Flow = { verifier: string; state: string; nonce: string; expires: number };
+type Flow = {
+  verifier: string;
+  state: string;
+  nonce: string;
+  expires: number;
+  claimed?: boolean;
+};
 export type Session = {
   token: string;
   issuer: string;
@@ -139,25 +145,31 @@ export async function finish(
   url: URL,
   key: string | undefined,
 ) {
+  if (!key) throw new Error("Login expired");
   const flow = get(store.flows, key);
-  if (key) store.flows.delete(key);
-  if (!flow) throw new Error("Login expired");
-  const tokens = await oidc.authorizationCodeGrant(config, url, {
-    expectedState: flow.state,
-    expectedNonce: flow.nonce,
-    pkceCodeVerifier: flow.verifier,
-  });
-  const claims = tokens.claims();
-  const seconds = Math.min(tokens.expiresIn() ?? 0, 300);
-  if (!claims?.sub || !claims.iss || seconds <= 0 || !tokens.access_token)
-    throw new Error("Invalid session");
-  const session = {
-    token: tokens.access_token,
-    issuer: claims.iss,
-    subject: claims.sub,
-    expires: Date.now() + seconds * 1000,
-  };
-  return { key: put(store.sessions, session), seconds };
+  if (!flow || flow.claimed) throw new Error("Login expired");
+  flow.claimed = true;
+  try {
+    const tokens = await oidc.authorizationCodeGrant(config, url, {
+      expectedState: flow.state,
+      expectedNonce: flow.nonce,
+      pkceCodeVerifier: flow.verifier,
+    });
+    if (get(store.flows, key) !== flow) throw new Error("Login was cancelled");
+    const claims = tokens.claims();
+    const seconds = Math.min(tokens.expiresIn() ?? 0, 300);
+    if (!claims?.sub || !claims.iss || seconds <= 0 || !tokens.access_token)
+      throw new Error("Invalid session");
+    const session = {
+      token: tokens.access_token,
+      issuer: claims.iss,
+      subject: claims.sub,
+      expires: Date.now() + seconds * 1000,
+    };
+    return { key: put(store.sessions, session), seconds };
+  } finally {
+    store.flows.delete(key);
+  }
 }
 
 export function discardFlow(key: string | undefined) {

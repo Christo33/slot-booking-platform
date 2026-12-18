@@ -45,7 +45,10 @@ verification and P07 tenant authorization remain pending.
 FR01, NFR04 and BR11 have local email guest evidence from real PostgreSQL,
 Mailpit and Chromium. Tests cover OTP expiry and single use, concurrent
 issuance and verification, rolling limits, blocked or uncertain delivery,
-restricted identity, session expiry and revocation. The native guest UI has
+restricted identity, session expiry and revocation across independent API
+instances sharing PostgreSQL. The native guest UI has
 contract and storage logic tests and an Android bundle. Device execution,
 phone verification, fresh-proof account linking and tenant authorization
-remain pending.
+remain pending. The registered identity endpoint returns issuer and subject,
+which are inputs to tenant-local principal mapping. The current guest session
+cannot resolve a tenant customer profile for the approved link transaction.

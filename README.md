@@ -178,7 +178,8 @@ message at `http://127.0.0.1:8025`. The guest API shares the app port and uses
 the generated tenant scope. Use the same Compose command with `stop` to stop
 the fixture. The initialization migration runs only against a fresh named
 volume. Keep different fixtures in distinct projects and preserve their
-generated variables together.
+generated variables together. Use a fresh fixture for repeated integration
+runs so earlier sends do not consume the test IP's rolling quota.
 
 For real transaction tests, use the disposable guest database owner, never an
 application or production administrator. Keep the connection string private.
@@ -194,7 +195,9 @@ Mobile development builds can set `EXPO_PUBLIC_GUEST_TENANT_ID` to the
 fixture tenant, `EXPO_PUBLIC_API_ORIGIN` to the API and
 `EXPO_PUBLIC_GUEST_LOOPBACK_HTTP=true` for USB-forwarded loopback HTTP.
 Device verification remains pending. Phone delivery and account linking
-are disabled. The isolated implementation uses one configured tenant and
+are disabled. Linking needs tenant-local principal and customer-profile
+mapping before operation-bound proof can authorize consolidation. The
+isolated implementation uses one configured tenant and
 a database serialization lock. Production tenant scope resolution, ingress
 actor attribution, durable abuse policy, trusted delivery and session
 infrastructure require separate review.

@@ -287,7 +287,10 @@ existing PostgreSQL transaction lock. Initial requests skip the prior-challenge
 lookup. Resends still check the prior ID and preserve broad rate charges before
 destination admission. The integration suite validates revocation between two
 independent NestJS instances sharing the same database and checks the original
-expiry, concurrency, replay and delivery-failure cases. No DDL changed.
+expiry, concurrency, replay and delivery-failure cases. The Chromium test also
+verified that a separate production API process accepted the guest credential
+before web logout and rejected it afterward. CI runs that two-process check.
+No DDL changed.
 
 Native registered sessions serialize SecureStore operations so overlapping
 reads use the rotated credential and queued logout clears it. A delayed

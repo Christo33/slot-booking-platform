@@ -191,6 +191,10 @@ pnpm exec tsx --tsconfig apps/api/tsconfig.json --test apps/api/test/guest.test.
 python3 scripts/check_guest_web.py
 ```
 
+To exercise cross-process logout, start a second API with the same guest
+environment on a different loopback port and set `GUEST_TEST_PEER_ORIGIN`
+to its origin when running the Chromium check.
+
 Mobile development builds can set `EXPO_PUBLIC_GUEST_TENANT_ID` to the
 fixture tenant, `EXPO_PUBLIC_API_ORIGIN` to the API and
 `EXPO_PUBLIC_GUEST_LOOPBACK_HTTP=true` for USB-forwarded loopback HTTP.

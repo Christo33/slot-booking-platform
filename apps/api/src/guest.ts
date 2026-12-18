@@ -196,23 +196,31 @@ export class GuestService implements OnApplicationShutdown {
     now: Date,
     scopes: [string, number, number?][],
   ) {
+    const scopeKeys = scopes.map(([scope]) => scope);
+    const result = await db.query<{
+      scope: string;
+      count: number;
+      latest: Date;
+    }>(
+      `SELECT scope, count(*)::int AS count, max(happened_at) AS latest
+       FROM guest_auth.events
+       WHERE scope = ANY($1::text[]) AND happened_at > $2::timestamptz - interval '5 minutes'
+       GROUP BY scope`,
+      [scopeKeys, now],
+    );
+    const windows = new Map(result.rows.map((row) => [row.scope, row]));
     for (const [scope, limit, spacing] of scopes) {
-      const result = await db.query<{ count: number; latest: Date | null }>(
-        "SELECT count(*)::int AS count, max(happened_at) AS latest FROM guest_auth.events WHERE scope=$1 AND happened_at > $2::timestamptz - interval '5 minutes'",
-        [scope, now],
-      );
-      const window = result.rows[0]!;
+      const window = windows.get(scope);
       if (
-        window.count >= limit ||
-        (spacing &&
-          window.latest &&
-          now.getTime() - window.latest.getTime() < spacing)
+        window &&
+        (window.count >= limit ||
+          (spacing && now.getTime() - window.latest.getTime() < spacing))
       )
         return false;
     }
     await db.query(
       "INSERT INTO guest_auth.events SELECT unnest($1::text[]), $2",
-      [scopes.map(([scope]) => scope), now],
+      [scopeKeys, now],
     );
     return true;
   }
@@ -243,15 +251,15 @@ export class GuestService implements OnApplicationShutdown {
       ) {
         return { expires, accepted: false };
       }
-      const latest = await db.query<{ id: string; created_at: Date }>(
-        "SELECT id, created_at FROM guest_auth.challenges WHERE tenant=$1 AND destination_key=$2 ORDER BY created_at DESC LIMIT 1",
-        [tenant, dest],
-      );
-      const row = latest.rows[0];
-      if (
-        (previous && row?.id !== previous) ||
-        !(await this.admit(db, now, [[destScope, 3, 60000]]))
-      )
+      if (previous) {
+        const latest = await db.query<{ id: string }>(
+          "SELECT id FROM guest_auth.challenges WHERE tenant=$1 AND destination_key=$2 ORDER BY created_at DESC LIMIT 1",
+          [tenant, dest],
+        );
+        if (latest.rows[0]?.id !== previous)
+          return { expires, accepted: false };
+      }
+      if (!(await this.admit(db, now, [[destScope, 3, 60000]])))
         return { expires, accepted: false };
       await db.query(
         "UPDATE guest_auth.challenges SET proof=NULL WHERE tenant=$1 AND destination_key=$2 AND proof IS NOT NULL",

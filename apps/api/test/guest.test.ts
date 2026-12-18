@@ -35,6 +35,7 @@ test(
       },
     });
     const app = await createApp(runtime, false);
+    const peer = await createApp(runtime, false);
     const mailbox = "http://127.0.0.1:8025/api/v1";
     const fresh = () => `${randomUUID()}@example.invalid`;
 
@@ -59,8 +60,11 @@ test(
 
     try {
       await app.listen(0, "127.0.0.1");
+      await peer.listen(0, "127.0.0.1");
       const host = await app.getUrl();
       const root = host + `/v1/tenants/${tenant}/guest/`;
+      const peerSession =
+        (await peer.getUrl()) + `/v1/tenants/${tenant}/guest/session`;
       const post = (path: string, data: unknown, token?: string) =>
         fetch(root + path, {
           method: "POST",
@@ -149,11 +153,13 @@ test(
       assert(
         !JSON.stringify(await registered.json()).includes(issued.accessToken),
       );
+      const headers = { authorization: "Bearer " + issued.accessToken };
+      assert.equal((await fetch(peerSession, { headers })).status, 200);
       assert.equal(
         (
-          await fetch(root + "session", {
+          await fetch(peerSession, {
             method: "DELETE",
-            headers: { authorization: "Bearer " + issued.accessToken },
+            headers,
           })
         ).status,
         204,
@@ -277,7 +283,7 @@ test(
         await verify(sessionEmail, beforeExpiry.challengeId, beforeExpiry.code)
       ).json();
       const verifySql = sqlCalls - verifyBefore;
-      assert(requestSql > 0 && verifySql > 0 && readSql > 0);
+      assert.deepEqual([requestSql, verifySql, readSql], [10, 10, 1]);
       console.log(
         `Guest database statements observed: request ${requestSql}, successful verify ${verifySql}, session read ${readSql}`,
       );
@@ -294,6 +300,7 @@ test(
         `Local guest smoke: SMTP request+capture ${first.sendMs.toFixed(1)} ms, concurrent verify pair ${verifyMs.toFixed(1)} ms, session validation ${readMs.toFixed(1)} ms`,
       );
     } finally {
+      await peer.close();
       await app.close();
       await admin.end();
       Client.prototype.query = originalQuery;

@@ -9,6 +9,7 @@ import {
   clearAndLogout,
   currentSession,
   nativeRedirect,
+  serializeSessionOperations,
   type NativeSession,
 } from "./session-logic";
 
@@ -17,6 +18,8 @@ const clientId = "slot-mobile";
 const storage = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
+const withSession = serializeSessionOperations();
+let loginGeneration = 0;
 
 function settings() {
   const input = process.env.EXPO_PUBLIC_AUTH_ISSUER;
@@ -73,8 +76,13 @@ async function tokens(
   }
 }
 
-export function clearNativeSession() {
+function deleteSession() {
   return SecureStore.deleteItemAsync(storeKey, storage);
+}
+
+export function clearNativeSession() {
+  loginGeneration++;
+  return withSession(deleteSession);
 }
 
 async function saved(
@@ -94,10 +102,11 @@ async function saved(
   } catch {
     // Invalid stored data requires a fresh sign-in.
   }
-  await clearNativeSession();
+  await deleteSession();
 }
 
 export async function startNativeLogin() {
+  const generation = ++loginGeneration;
   const config = settings();
   const request = new AuthRequest({
     clientId,
@@ -111,27 +120,35 @@ export async function startNativeLogin() {
   const code = callbackCode(result, request.state);
   if (!code) return false;
   if (!request.codeVerifier) throw new Error("Missing PKCE verifier");
-  await tokens(config, {
-    grant_type: "authorization_code",
-    code,
-    code_verifier: request.codeVerifier,
-    redirect_uri: nativeRedirect,
+  const verifier = request.codeVerifier;
+  return withSession(async () => {
+    if (generation !== loginGeneration) return false;
+    await tokens(config, {
+      grant_type: "authorization_code",
+      code,
+      code_verifier: verifier,
+      redirect_uri: nativeRedirect,
+    });
+    return generation === loginGeneration;
   });
-  return true;
 }
 
 export async function nativeIdentity(): Promise<ExternalIdentity | undefined> {
   if (!process.env.EXPO_PUBLIC_AUTH_ISSUER) return undefined;
   const config = settings();
-  const entry = await saved(config);
-  if (!entry) return undefined;
-  const session = await currentSession(
-    entry,
-    Date.now(),
-    (refresh) =>
-      tokens(config, { grant_type: "refresh_token", refresh_token: refresh }),
-    clearNativeSession,
-  );
+  const generation = loginGeneration;
+  const session = await withSession(async () => {
+    const entry = await saved(config);
+    if (!entry) return undefined;
+    return currentSession(
+      entry,
+      Date.now(),
+      (refresh) =>
+        tokens(config, { grant_type: "refresh_token", refresh_token: refresh }),
+      deleteSession,
+    );
+  });
+  if (!session || generation !== loginGeneration) return undefined;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5000);
   try {
@@ -141,7 +158,15 @@ export async function nativeIdentity(): Promise<ExternalIdentity | undefined> {
       redirect: "error",
     });
     if (response.status === 401) {
-      await clearNativeSession();
+      await withSession(async () => {
+        if (generation !== loginGeneration) return;
+        const entry = await saved(config);
+        if (
+          entry?.access === session.access &&
+          entry.refresh === session.refresh
+        )
+          await deleteSession();
+      });
       return undefined;
     }
     if (!response.ok || response.redirected)
@@ -154,7 +179,8 @@ export async function nativeIdentity(): Promise<ExternalIdentity | undefined> {
     ) {
       throw new Error("Invalid identity");
     }
-    return { issuer: identity.issuer, subject: identity.subject };
+    if (generation === loginGeneration)
+      return { issuer: identity.issuer, subject: identity.subject };
   } finally {
     clearTimeout(timeout);
   }

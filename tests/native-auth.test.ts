@@ -4,6 +4,7 @@ import {
   callbackCode,
   clearAndLogout,
   currentSession,
+  serializeSessionOperations,
   type NativeSession,
 } from "../apps/mobile/session-logic";
 
@@ -67,4 +68,51 @@ test("native logout clears local credentials before provider logout", async () =
     ),
   );
   assert.deepEqual(events, ["clear", "provider"]);
+});
+
+test("queued native reads share rotated credentials and logout clears the replacement", async () => {
+  const run = serializeSessionOperations();
+  const gate = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<void>();
+  let saved: NativeSession | undefined = {
+    access: "original",
+    refresh: "original",
+    expires: 0,
+    binding: "test",
+  };
+  let refreshes = 0;
+  const clear = async () => {
+    saved = undefined;
+  };
+  const read = () =>
+    run(async () => {
+      if (!saved) return undefined;
+      return currentSession(
+        saved,
+        10,
+        async (credential) => {
+          assert.equal(credential, "original");
+          refreshes++;
+          started.resolve();
+          await gate.promise;
+          return (saved = {
+            access: "rotated",
+            refresh: "rotated",
+            expires: 60000,
+            binding: "test",
+          });
+        },
+        clear,
+      );
+    });
+  const first = read();
+  await started.promise;
+  const second = read();
+  const logout = run(clear);
+  gate.resolve();
+  assert.equal((await first)?.access, "rotated");
+  assert.equal((await second)?.access, "rotated");
+  await logout;
+  assert.equal(await read(), undefined);
+  assert.equal(refreshes, 1);
 });

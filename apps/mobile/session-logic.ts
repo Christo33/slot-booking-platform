@@ -7,6 +7,20 @@ export type NativeSession = {
   binding: string;
 };
 
+// Secure storage operations must observe rotation and logout in the order
+// requested, even when several screens start reading the session at once.
+export function serializeSessionOperations() {
+  let tail = Promise.resolve();
+  return function run<T>(operation: () => Promise<T>): Promise<T> {
+    const result = tail.then(operation);
+    tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  };
+}
+
 export function callbackCode(
   result: { type: string; url?: string; params?: Record<string, string> },
   expectedState: string,

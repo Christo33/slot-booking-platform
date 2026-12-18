@@ -71,3 +71,68 @@ jobs:
           pnpm test
           pnpm build
           python3 scripts/smoke_foundation.py
+      - name: Exercise real Keycloak login and logout in Chromium
+        run: |
+          fixture="$(mktemp -d)"
+          python3 scripts/setup_local_identity.py "$fixture" --test-user --test-token-seconds 20
+          set -a
+          source "$fixture/.env"
+          set +a
+          for key in SLOT_TEST_PASSWORD AUTH_WEB_SECRET SLOT_IDENTITY_DB_PASSWORD SLOT_IDENTITY_DB_ADMIN_PASSWORD; do
+            printf '::add-mask::%s\n' "${!key}"
+          done
+          cleanup_identity() {
+            if [[ -n "${api_pid:-}" ]]; then kill "$api_pid" 2>/dev/null || true; fi
+            if [[ -n "${web_pid:-}" ]]; then kill "$web_pid" 2>/dev/null || true; fi
+            docker compose --env-file "$fixture/.env" -p slot-identity-ci -f infrastructure/local/identity/compose.yaml stop
+          }
+          trap cleanup_identity EXIT
+          docker compose --env-file "$fixture/.env" -p slot-identity-ci -f infrastructure/local/identity/compose.yaml up -d --wait
+          curl -fsS "$AUTH_ISSUER/.well-known/openid-configuration" >/dev/null
+          curl -fsS "$AUTH_ISSUER/protocol/openid-connect/certs" >/dev/null
+          node apps/api/dist/apps/api/src/main.js >"$fixture/api.log" 2>&1 &
+          api_pid=$!
+          node apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 >"$fixture/web.log" 2>&1 &
+          web_pid=$!
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/live >/dev/null
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3000/account >/dev/null
+          python3 -m venv "$RUNNER_TEMP/slot-browser"
+          "$RUNNER_TEMP/slot-browser/bin/pip" install playwright==1.62.0
+          export CHROMIUM="$(command -v google-chrome)"
+          "$RUNNER_TEMP/slot-browser/bin/python" scripts/check_public_oidc.py
+          "$RUNNER_TEMP/slot-browser/bin/python" scripts/check_auth_web.py
+      - name: Verify guest transactions, real SMTP and Chromium
+        run: |
+          fixture="$(mktemp -d)"
+          python3 scripts/setup_local_guest.py "$fixture"
+          set -a
+          source "$fixture/.env"
+          set +a
+          for key in SLOT_GUEST_DB_ADMIN_PASSWORD SLOT_GUEST_DB_PASSWORD GUEST_HMAC_KEY; do
+            printf '::add-mask::%s\n' "${!key}"
+          done
+          cleanup_guest() {
+            if [[ -n "${api_pid:-}" ]]; then kill "$api_pid" 2>/dev/null || true; fi
+            if [[ -n "${peer_pid:-}" ]]; then kill "$peer_pid" 2>/dev/null || true; fi
+            if [[ -n "${web_pid:-}" ]]; then kill "$web_pid" 2>/dev/null || true; fi
+            docker compose --env-file "$fixture/.env" -p slot-guest-ci -f infrastructure/local/guest/compose.yaml stop
+          }
+          trap cleanup_guest EXIT
+          docker compose --env-file "$fixture/.env" -p slot-guest-ci -f infrastructure/local/guest/compose.yaml up -d --wait
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8025/api/v1/messages >/dev/null
+          scheme=postgresql
+          export GUEST_TEST_ADMIN_URL="$scheme://postgres:$SLOT_GUEST_DB_ADMIN_PASSWORD@127.0.0.1:55433/slot_guest"
+          pnpm exec tsx --tsconfig apps/api/tsconfig.json --test apps/api/test/guest.test.ts
+          export API_PORT=14111 API_ORIGIN=http://127.0.0.1:14111 GUEST_WEB_ORIGIN=http://127.0.0.1:13111
+          export GUEST_TEST_PEER_ORIGIN=http://127.0.0.1:14112
+          node apps/api/dist/apps/api/src/main.js >"$fixture/api.log" 2>&1 &
+          api_pid=$!
+          API_PORT=14112 node apps/api/dist/apps/api/src/main.js >"$fixture/peer-api.log" 2>&1 &
+          peer_pid=$!
+          node apps/web/node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1 --port 13111 >"$fixture/web.log" 2>&1 &
+          web_pid=$!
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS "$API_ORIGIN/ready" >/dev/null
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS "$GUEST_TEST_PEER_ORIGIN/ready" >/dev/null
+          curl --retry 30 --retry-connrefused --retry-delay 1 -fsS "$GUEST_WEB_ORIGIN/guest" >/dev/null
+          export CHROMIUM="$(command -v google-chrome)"
+          "$RUNNER_TEMP/slot-browser/bin/python" scripts/check_guest_web.py

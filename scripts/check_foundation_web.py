@@ -15,7 +15,7 @@ with sync_playwright() as playwright:
         page.evaluate("zoom => document.documentElement.style.fontSize = zoom", f"{zoom}%")
         assert not page.evaluate("document.documentElement.scrollWidth > innerWidth"), (width, zoom)
     page.reload()
-    for text in ("Skip to content", "Customer", "Provider", "Administrator", "Check connection"):
+    for text in ("Skip to content", "Customer", "Provider", "Administrator", "Account", "Check connection"):
         page.keyboard.press("Tab")
         assert page.evaluate("document.activeElement.textContent.trim()") == text, text
     print("Chromium readiness, retry, five layouts and keyboard order passed")

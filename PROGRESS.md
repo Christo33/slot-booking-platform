@@ -197,3 +197,161 @@ Remediation owner is the repository maintainer. Review upstream releases by
 2026-12-23 and on the next toolchain upgrade. Treat untrusted build inputs as a
 separate exposure from application HTTP traffic. Native evidence and
 repository governance still gate P05 acceptance. P06 remains pending.
+
+## SESSION-010 • Isolated registered authentication
+
+Started at verified P05 head 49d94f0 under the narrow owner sequencing
+exception in CONTRIBUTING.md. Keycloak 26.8.3 and PostgreSQL 18.7 ship as
+digest-pinned local-only containers. Provider readiness, discovery and JWKS
+passed. The dedicated role has no superuser, role creation, database creation
+or replication permissions. Quarkus reported 29.149 seconds on first start
+and 7.957 seconds after restart.
+
+NestJS verifies RS256 access tokens with jose 6.3.1. Next uses openid-client
+6.9.1 for confidential Code + PKCE, state, nonce and signature verification.
+Chromium passed real sign-in, logout, same-origin enforcement, invalid state,
+invalid nonce and Secure/HttpOnly/SameSite cookies. Local login including
+browser automation was 535 ms in one run. A real public-client browser
+protocol smoke passed PKCE, refresh and ID-token rejection. Its first protected
+API request took 39.40 ms and 25 warm requests measured 0.83 ms median and
+1.69 ms p95. This is loopback endpoint latency, separate from P05 liveness.
+
+The native shell uses Expo AuthSession 58.0.20, SecureStore 58.0.4 and
+WebBrowser 58.1.0. The native logic handles callback validation, cancellation,
+expiry, refresh failure and local credential removal before provider logout.
+Native runtime testing remains pending because no ADB, SDK, emulator or device
+is available. BR11 guest OTP and linking remain open without any development
+bypass. P05 and P06 acceptance, P07 authorization, governance and deployment
+remain pending. Reviewed upstream Keycloak release and advisory records.
+The workspace audit reported zero high or critical and the same two moderate
+and one low minimatch findings documented above.
+
+Additional local evidence used Node 24.24.0 and Linux x86-64. With a fresh
+compiled API process the first protected request was 30.71 ms. Twenty-five
+warm loopback requests had median 0.95 ms and p95 1.51 ms. The live Keycloak
+container sample was 1.864 GiB. Chromium Brotli-equivalent route measurement
+was 117,782 bytes in each of three fresh contexts after one warmup, compared
+with 117,773 on P05. This is below 150,000 bytes. Android Hermes export was
+1,606,192 bytes versus 1,497,501 on P05. One workspace build took 12.18 seconds
+with a warm local toolchain cache. Build duration is a smoke observation.
+
+## SESSION-011 • Guest email verification
+
+P06 continued on the isolated authentication branch from e1cd9cb. Added the
+BR11 PostgreSQL migration and a dedicated DML-only guest role. Email proofs
+use keyed SHA-256 HMAC over tenant, challenge, destination digest and code.
+Destinations are canonicalized ASCII email values. Application tables retain
+destination and session digests and contain no plaintext OTP or address.
+The transaction checks database time after taking a serialization lock,
+counts attempts atomically, enforces destination and system/IP/tenant
+windows and consumes one successful proof. No registered or tenant privileges
+are derived. The absolute guest session expires after thirty minutes and
+logout revokes it in PostgreSQL. Cleanup removes expired proofs, windows and
+sessions. This locking design and transport are scoped to local evidence.
+
+Mailpit 1.35.1 and PostgreSQL 18.7 ship as digest-pinned loopback containers.
+Reviewed published Mailpit advisories against the pinned release. Nodemailer
+10.6.7 sends actual SMTP with bounded waits and never retries an uncertain
+delivery. Refusal and timeout consume the send quota. The capture inbox is
+development-only and retains a bounded set of disposable messages. No paid
+provider messaging occurred. The nominal path uses one SMTP attempt per
+accepted initial verification, with resends bounded to three sends in any
+rolling five-minute destination window. A successful session may have
+required retries, so one smoke sample is not a provider-cost estimate.
+
+Local tests confirmed exact expiry equality on the runtime eligibility
+predicate, incorrect and expired codes, concurrent single use, resend races,
+five attempts, destination mismatch, replay, timeout, cooldown, rolling cap
+and session expiry/revocation. Chromium exercised guest email entry, actual
+inbox OTP, origin rejection, secure cookies and revoked-cookie replay.
+Mobile implements the same email flow and stores bound credentials in SecureStore.
+Native execution remains pending. Registered callbacks claim the flow once
+and discard completion if the flow was cancelled during the exchange.
+The registered session store is still capped and process-local.
+
+Observed one local SMTP request plus inbox capture in 112.5 ms, a two-request
+verification race in 31.2 ms and session identity at 2.8 ms. Instrumentation
+counted 13 database statements for an accepted request, 12 for one successful
+verification and 1 for a session read. These are smoke observations under
+loopback conditions. Capture latency includes the inbox query. Delivery
+latency and pricing for external providers have not been measured.
+
+Phone OTP, fresh-proof account linking, production delivery and production
+session/abuse infrastructure remain pending. No P07 authorization or booking
+changes. P05 and P06 acceptance and repository governance remain pending.
+
+## SESSION-012 authentication reliability
+
+Guest rate admission reads all shared scopes in one grouped query under the
+existing PostgreSQL transaction lock. Initial requests skip the prior-challenge
+lookup. Resends still check the prior ID and preserve broad rate charges before
+destination admission. The integration suite validates revocation between two
+independent NestJS instances sharing the same database and checks the original
+expiry, concurrency, replay and delivery-failure cases. The Chromium test also
+verified that a separate production API process accepted the guest credential
+before web logout and rejected it afterward. CI runs that two-process check.
+No DDL changed.
+
+Native registered sessions serialize SecureStore operations so overlapping
+reads use the rotated credential and queued logout clears it. A delayed
+unauthorized response can clear only the credential it used. The logic test
+exercises refresh overlap and logout ordering. The Keycloak Chromium public
+client test exercised real PKCE and refresh. Native device execution remains
+pending because Android SDK, ADB, emulator and connected devices were unavailable.
+
+Verified with Node.js 24.24.0, pnpm 11.25.0 and loopback PostgreSQL 18.7,
+Mailpit 1.35.1 and Keycloak 26.8.3. Frozen install, format, lint, type checks,
+all 16 tests with local databases, Chromium registered and guest flows,
+requirements, contracts and tracked secret screening passed. Use
+`pnpm exec tsx --tsconfig apps/api/tsconfig.json --test apps/api/test/guest.test.ts`
+against a fresh disposable fixture to reproduce SQL instrumentation. Three
+runs each at 929fab0 and f23a166 produced 13 → 10 statements for an accepted
+request, 12 → 10 for a successful verification and 1 → 1 for a session read.
+Median loopback smoke times in milliseconds were 125.9 → 73.0 for request plus
+SMTP capture, 19.2 → 25.5 for the concurrent verification pair and 2.7 → 2.9
+for a session read. The first flow in each fresh fixture includes setup and
+capture polling. These samples establish query counts and do not establish a
+latency improvement or external email delivery performance.
+
+An uncached Nx task build took 11.63 seconds with warm toolchain caches
+(`EXPO_NO_TELEMETRY=1 CI=true pnpm exec nx run-many -t build --skip-nx-cache`).
+The Android Hermes export was 1,611,369 bytes. The production home route
+measured 117,781 JavaScript bytes in each of three fresh Chromium contexts
+after one warmup with `scripts/measure_web_brotli.py`, including requested
+framework chunks and inline JavaScript at Brotli quality 11. The 150,000-byte
+target remains unchanged.
+
+Trivy 0.77.0 scanned locally installed image OS packages using its GHCR
+database snapshot updated 2026-12-18 01:19 UTC. The counts below are package
+findings. They may repeat a CVE across related packages. The scan did not
+assess runtime exploitability.
+
+| Image | Manifest digest (SHA-256) | Critical / high / medium / low / unknown |
+| --- | --- | --- |
+| PostgreSQL 18.7 | `768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1` | 1 / 73 / 153 / 152 / 26 |
+| Keycloak 26.8.3 | `d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222` | 0 / 1 / 29 / 32 / 0 |
+| Mailpit 1.35.1 | `1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721` | 0 / 3 / 6 / 3 / 0 |
+| Citus 15.0 | `b6c0eedfe3fb7ec3d9d4567b816451738e28eea79df3c8a0b06728140fc6cf94` | 1 / 85 / 191 / 176 / 26 |
+
+Reproduce with `trivy image --db-repository ghcr.io/aquasecurity/trivy-db:2 --image-src docker --scanners vuln --pkg-types os --format json IMAGE@sha256:DIGEST`.
+Prioritize libxml2 CVE-2026-6653 in the Debian images and OpenJDK
+CVE-2026-91403 in Keycloak, for which this snapshot listed no fixed package.
+The Mailpit image reports BusyBox CVE-2026-124747 with Alpine fix 1.38.0-r12.
+Security/tooling must review the vendor fixes and rescan supported candidate
+digests before release acceptance. No image was replaced. The workspace
+audit reported zero high or critical findings, two moderate minimatch
+findings under Expo fingerprinting, and one low under Nx. Published Expo
+fingerprinting 0.22.0 remains on minimatch 10 and Nx 24.1.1 pins 11.0.8.
+No override was applied.
+
+Account linking remains disabled. The approved transaction needs the tenant
+principal and customer-profile mappings and a way to reconcile commitments.
+The current temporary guest session contains neither a durable profile key
+nor the destination binding needed to authorize consolidation, so the public
+guest proof is not accepted for linking. Eligible isolated P07 mapping work
+could use verified issuer and subject plus the approved tenant design after
+owner authorization and dependency review. P05 and P06 acceptance remain
+pending native-device execution, registered distributed sessions and
+revocation, production delivery and abuse controls, phone verification,
+account linking, image security and repository governance. Roll back this
+batch by reverting its code commit. No stored data migration is required.

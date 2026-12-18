@@ -16,6 +16,7 @@ Probability is a qualitative planning estimate, not observed frequency. Owners a
 | Duplicate external notifications | Medium | High | Messaging | Dedup/retry/reconciliation evidence |
 | AI injection/cost | High | High | AI/security | Scoped tools, adversarial eval and budget limits |
 | Public repository secrets | Critical | Medium | Security | Secret checks and rotation procedure |
+| Authentication fixture OS vulnerabilities | Critical | Medium | Security/tooling | Review pinned-image findings and verify supported remediation before release acceptance. See [scan evidence](../../PROGRESS.md#session-012-authentication-reliability). |
 | 99.99% availability cost | High | High | SRE | Defined SLO and measured feasibility; no unsupported claim |
 | Unverified recovery | Critical | Medium | SRE | Restore drill and measured RTO/RPO |
 | Privacy obligations | High | Medium | Product/security | Retention and jurisdiction review |

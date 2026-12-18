@@ -34,3 +34,10 @@ This exception permits coding and feature-branch verification before the stack
 merges and before main protection is enforced. Main integration and deployment
 still require governance acceptance, including protected main and passing required
 checks. Compatibility, security, correctness and testing gates still apply.
+
+### Owner-approved isolated P06 sequencing exception
+
+SESSION-010 authorizes P06 development on a feature branch from the verified
+P05 implementation head. P05 acceptance, native-device verification and branch
+governance remain pending. Main integration, merge and deployment remain
+gated. Existing security and correctness requirements still apply.

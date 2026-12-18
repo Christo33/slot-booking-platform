@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { apiEndpoint } from "../../libs/config";
 import { fetchReadiness } from "../../libs/validation/readiness";
 import { colors, spacing } from "../../libs/design-tokens";
+import Account from "./Account";
+import GuestAccount from "./GuestAccount";
 
 const sections = {
   Customer: "Service search and reservations are planned.",
@@ -80,6 +82,8 @@ export default function App() {
         {section}
       </Text>
       <Text style={styles.body}>{sections[section]}</Text>
+      <Account />
+      <GuestAccount />
     </ScrollView>
   );
 }

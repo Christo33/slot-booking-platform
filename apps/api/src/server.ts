@@ -7,6 +7,7 @@ import {
   HttpException,
   Inject,
   Module,
+  Optional,
   ServiceUnavailableException,
   type ArgumentsHost,
   type DynamicModule,
@@ -19,6 +20,13 @@ import {
 } from "@nestjs/platform-fastify";
 import { Pool } from "pg";
 import type { Liveness, Readiness } from "../../../libs/contracts";
+import { AccessTokens, IdentityController, TOKEN_VERIFIER } from "./auth";
+import {
+  GUEST,
+  GuestController,
+  GuestService,
+  guestConfiguration,
+} from "./guest";
 import { apiEndpoint } from "../../../libs/config";
 
 export function configuration(env: NodeJS.ProcessEnv) {
@@ -65,7 +73,15 @@ export function configuration(env: NodeJS.ProcessEnv) {
   const host = env.API_HOST ?? "127.0.0.1";
   if (!host || /[\s/\\]/.test(host))
     throw new Error("API_HOST must be a hostname or IP address");
-  return { port, database, origin, host };
+  return {
+    port,
+    database,
+    origin,
+    host,
+    guest: guestConfiguration(env),
+    issuer: env.AUTH_ISSUER,
+    allowLoopbackHttp: env.AUTH_ALLOW_LOOPBACK_HTTP === "true",
+  };
 }
 
 const DATABASE = Symbol("DATABASE");
@@ -119,7 +135,10 @@ class Database implements OnApplicationShutdown {
 
 @Controller()
 class HealthController {
-  constructor(@Inject(DATABASE) private readonly database: Database) {}
+  constructor(
+    @Inject(DATABASE) private readonly database: Database,
+    @Optional() @Inject(GUEST) private readonly guest?: GuestService,
+  ) {}
 
   @Get("live")
   live(): Liveness {
@@ -128,10 +147,17 @@ class HealthController {
 
   @Get("ready")
   async ready(): Promise<Readiness> {
-    const result = await this.database.readiness();
-    if (result.status === "unavailable")
-      throw new ServiceUnavailableException(result);
-    return result;
+    const [result, guestReady] = await Promise.all([
+      this.database.readiness(),
+      this.guest?.ready(),
+    ]);
+    if (result.status === "unavailable" || guestReady === false) {
+      throw new ServiceUnavailableException({
+        status: "unavailable",
+        database: "unreachable",
+      });
+    }
+    return guestReady ? { status: "ready", database: "reachable" } : result;
   }
 }
 
@@ -142,7 +168,28 @@ class ErrorFilter {
     const reply = http.getResponse();
     const request = http.getRequest();
     const status = error instanceof HttpException ? error.getStatus() : 500;
+    if (status === 401) reply.header("www-authenticate", "Bearer");
     if (status === 500) request.log.error("Unhandled request failure");
+    if (status === 401) {
+      void reply.status(401).send({
+        code: "unauthorized",
+        correlationId: request.id,
+        retryable: false,
+      });
+      return;
+    }
+    if (request.routeOptions?.url?.startsWith("/v1/tenants/:tenant/guest/")) {
+      const code =
+        status === 400
+          ? "invalid_request"
+          : status === 404
+            ? "not_found"
+            : "request_failed";
+      void reply
+        .status(status)
+        .send({ code, correlationId: request.id, retryable: status >= 500 });
+      return;
+    }
     const payload =
       status === 503
         ? { status: "unavailable", database: "unreachable" }
@@ -161,11 +208,28 @@ export async function createApp(
   settings: ReturnType<typeof configuration>,
   logging = true,
 ) {
+  const guest = settings.guest ? new GuestService(settings.guest) : undefined;
   const module: DynamicModule = {
     module: FoundationModule,
-    controllers: [HealthController],
+    controllers: [
+      HealthController,
+      ...(settings.issuer ? [IdentityController] : []),
+      ...(guest ? [GuestController] : []),
+    ],
     providers: [
+      ...(guest ? [{ provide: GUEST, useValue: guest }] : []),
       { provide: DATABASE, useFactory: () => new Database(settings.database) },
+      ...(settings.issuer
+        ? [
+            {
+              provide: TOKEN_VERIFIER,
+              useValue: new AccessTokens(
+                settings.issuer,
+                settings.allowLoopbackHttp,
+              ),
+            },
+          ]
+        : []),
     ],
   };
   const adapter = new FastifyAdapter({

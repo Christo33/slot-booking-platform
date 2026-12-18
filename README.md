@@ -111,3 +111,97 @@ For the web budget, build and start Next in production, then run
 Playwright, Node and a running API. The script reports three cold browser
 contexts after one warmup and applies a 150,000-byte inclusive Brotli-equivalent
 budget.
+
+### Keycloak development authentication
+
+Use the following local-only stack. Bootstrap a disposable identity for the
+browser smoke. Keep the generated directory private and outside the checkout.
+
+```sh
+python3 scripts/setup_local_identity.py /tmp/slot-auth-local --test-user
+docker compose --env-file /tmp/slot-auth-local/.env -p slot-auth-local -f infrastructure/local/identity/compose.yaml up -d --wait
+set -a
+. /tmp/slot-auth-local/.env
+set +a
+pnpm api
+```
+
+Source the same environment in another terminal and run `pnpm web`. Open
+`http://127.0.0.1:3000/account` using the same host as configured. The local
+realm issuer is `http://127.0.0.1:8180/realms/slot`. API identity is
+`GET /v1/identity/me` with a verified `slot-api` access token. The fixtures do
+not contain deployed accounts. Use the generated test credentials locally.
+Stop both app processes and use the same Compose command with `stop` to stop
+only the identity service and its database.
+
+The local Compose binds the provider to loopback and uses a dedicated PostgreSQL
+database. Set HTTPS origins and issuer for production environments with vetted
+secrets, production Keycloak configuration and a reviewed shared web session
+store. The local in-memory session store is process-scoped and capped.
+Secure HttpOnly cookies remain enabled on localhost. Cleartext OIDC is allowed
+only for explicitly configured loopback development origins. Web sessions
+expire at the access token deadline or five minutes, whichever comes first.
+
+For Chromium use `python3 scripts/check_auth_web.py` and
+`python3 scripts/check_public_oidc.py` with Playwright, Chromium and the sourced
+fixture environment. Generate a separate fixture with
+`--test-user --test-token-seconds 20` to exercise expired-session replay. A
+physical native development build uses the `slotbooking` URL scheme. Set
+`EXPO_PUBLIC_AUTH_ISSUER` and `EXPO_PUBLIC_API_ORIGIN`. For USB development,
+reverse both ports 8180 and 4000 with ADB and set
+`EXPO_PUBLIC_AUTH_LOOPBACK_HTTP=true`. Release builds require HTTPS. Complete
+native-device verification before approval.
+
+Identity responses include only issuer and subject. Tenant membership,
+authorization and BR11 guest verification are separate tasks.
+
+### Local BR11 guest email verification
+
+The isolated guest stack uses PostgreSQL and Mailpit, with ports published only
+on loopback. Mailpit captures real SMTP messages and has no external relay.
+Use disposable addresses. Captured messages contain test codes and age out
+after one hour. Keep the inbox private.
+
+```sh
+python3 scripts/setup_local_guest.py /tmp/slot-guest-local
+docker compose --env-file /tmp/slot-guest-local/.env -p slot-guest-local -f infrastructure/local/guest/compose.yaml up -d --wait
+set -a
+. /tmp/slot-guest-local/.env
+set +a
+pnpm api
+```
+
+Source the guest environment in the web terminal and run `pnpm web`.
+To run registered login in the same processes, also load the Keycloak
+environment there. Open `http://127.0.0.1:3000/guest` and read the disposable
+message at `http://127.0.0.1:8025`. The guest API shares the app port and uses
+the generated tenant scope. Use the same Compose command with `stop` to stop
+the fixture. The initialization migration runs only against a fresh named
+volume. Keep different fixtures in distinct projects and preserve their
+generated variables together. Use a fresh fixture for repeated integration
+runs so earlier sends do not consume the test IP's rolling quota.
+
+For real transaction tests, use the disposable guest database owner, never an
+application or production administrator. Keep the connection string private.
+
+```sh
+scheme=postgresql
+export GUEST_TEST_ADMIN_URL="$scheme://postgres:$SLOT_GUEST_DB_ADMIN_PASSWORD@127.0.0.1:55433/slot_guest"
+pnpm exec tsx --tsconfig apps/api/tsconfig.json --test apps/api/test/guest.test.ts
+python3 scripts/check_guest_web.py
+```
+
+To exercise cross-process logout, start a second API with the same guest
+environment on a different loopback port and set `GUEST_TEST_PEER_ORIGIN`
+to its origin when running the Chromium check.
+
+Mobile development builds can set `EXPO_PUBLIC_GUEST_TENANT_ID` to the
+fixture tenant, `EXPO_PUBLIC_API_ORIGIN` to the API and
+`EXPO_PUBLIC_GUEST_LOOPBACK_HTTP=true` for USB-forwarded loopback HTTP.
+Device verification remains pending. Phone delivery and account linking
+are disabled. Linking needs tenant-local principal and customer-profile
+mapping before operation-bound proof can authorize consolidation. The
+isolated implementation uses one configured tenant and
+a database serialization lock. Production tenant scope resolution, ingress
+actor attribution, durable abuse policy, trusted delivery and session
+infrastructure require separate review.

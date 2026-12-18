@@ -9,7 +9,7 @@
     "typecheck": "nx run-many -t typecheck",
     "lint": "eslint apps libs tests",
     "format": "prettier --check apps libs tests",
-    "test": "tsx --tsconfig apps/api/tsconfig.json --test tests/*.test.ts",
+    "test": "tsx --tsconfig apps/api/tsconfig.json --test tests/*.test.ts apps/api/test/*.test.ts",
     "build": "nx run-many -t build",
     "api": "pnpm --filter @slot/api dev",
     "web": "pnpm --filter @slot/web dev",
